@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { approvedCatalogue } from "../../../../packages/workspace/approved-catalogue";
 import { sprintPackages } from "../../lib/business-sprints";
 
 export const metadata: Metadata = {
@@ -27,22 +26,22 @@ export default function Pricing() {
         month or £290 a year. KXRA is not VAT registered, and VAT is not added.
       </p>
       <div className="ref-three">
-        {approvedCatalogue.map((plan) => (
-          <article key={plan.offer_key}>
-            <h2>{plan.name.replace("KXRA ", "")}</h2>
-            <p>
-              {pounds(plan.monthly_amount_minor)} a month for up to{" "}
-              {plan.people} {plan.people === 1 ? "person" : "people"}.
-            </p>
-            <p>Rooms, reviewed drafts, and the agents you connect.</p>
-            <Link
-              className="ref-button ref-button-sage"
-              href="/#request-access"
-            >
-              Request this plan
-            </Link>
-          </article>
-        ))}
+        <article>
+          <h2>Founding monthly</h2>
+          <p>£29 a month for one organisation.</p>
+          <p>The workspace subscription. Model usage is separate.</p>
+          <Link className="ref-button ref-button-sage" href="/login">
+            Open the workspace
+          </Link>
+        </article>
+        <article>
+          <h2>Founding yearly</h2>
+          <p>£290 a year for one organisation.</p>
+          <p>The same workspace subscription, billed yearly.</p>
+          <Link className="ref-button ref-button-sage" href="/login">
+            Open the workspace
+          </Link>
+        </article>
       </div>
       <h2>Separate services</h2>
       <div className="ref-three">
@@ -70,10 +69,9 @@ export default function Pricing() {
         ))}
       </div>
       <p>
-        Requesting a plan sends an enquiry. It does not open a card payment or
-        create a subscription. Stripe checkout is used only after the business
-        Stripe account is connected, and live charges stay switched off until
-        that account is approved.
+        The founding prices are chosen in the private workspace. Checkout opens
+        only when billing is enabled for that environment, and returning from
+        checkout does not itself start access.
       </p>
       <p>
         <Link href="/approach">See how we work</Link>

@@ -40,8 +40,9 @@ export default function AdminSettings() {
       </table>
       <h2>Pricing shown to customers</h2>
       <p>
-        Starter £29, Team £79, Business £199 a month. Decision Review £250.
-        Business Improvement Sprint £750. No VAT is added.
+        KXRA Founding is £29 a month or £290 a year for one organisation.
+        Decision Review £250. Business Improvement Sprint £750. No VAT is added.
+        Checkout is available only when billing is enabled.
       </p>
       <h2>Maintenance banner</h2>
       <p>

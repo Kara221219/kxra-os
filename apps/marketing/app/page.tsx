@@ -21,7 +21,7 @@ const faq = [
   ],
   [
     "Can I use KXRA with my team?",
-    "Yes. Starter is £29 a month for one person, Team is £79 for five, and Business is £199 for fifteen. You bring your own model accounts. Request a plan and nothing is charged until a proposal or Stripe checkout is confirmed.",
+    "Yes. KXRA Founding is £29 a month or £290 a year for one organisation. You bring your own model accounts. Nothing is charged until Stripe checkout is confirmed.",
   ],
   [
     "What happens to private information?",
@@ -29,7 +29,7 @@ const faq = [
   ],
   [
     "How does pricing work?",
-    "Workspace plans are £29, £79 and £199 a month. Decision Review is £250 and a Business Improvement Sprint is £750. Implementation is quoted. KXRA is not VAT registered, so VAT is not added. Card checkout stays off until the Stripe account is connected.",
+    "KXRA Founding is £29 a month or £290 a year for one organisation. Decision Review is £250 and a Business Improvement Sprint is £750. Implementation is quoted. KXRA is not VAT registered, so VAT is not added. Card checkout runs only in an environment where billing is enabled.",
   ],
 ];
 export default function Home() {

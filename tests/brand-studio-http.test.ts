@@ -41,6 +41,6 @@ test("retired studios deny all authenticated API operations and pause new checko
         body: "{}",
       })
     ).status,
-    410,
+    503,
   );
 });

@@ -2,6 +2,8 @@
 
 This playbook activates test-mode hosted billing sessions and subscription reconciliation after core staging passes. It does not authorize live charges, production products or customer onboarding.
 
+On 26 November 2026 the owner selected Option A: sell only KXRA Founding, at £29 a month (`price_1ULYzlC84VkhhIRziFf99Grl`, lookup `kxra_founding_monthly_gbp`) and £290 a year (`price_1ULYyIC84VkhhIRza8JkYHz5`, lookup `kxra_founding_annual_gbp`). Business Tools lists those two database plan versions when `KXRA_BILLING_ENABLED=true` and, if set, `KXRA_STAGING_CAPABILITY_PROFILE` is `subscription-billing` or `transactional-email-and-billing`. The price IDs must be `KXRA_STRIPE_MONTHLY_PRICE_ID` and `KXRA_STRIPE_ANNUAL_PRICE_ID`. Checkout returns to `/os/tools?billing=success` and does not grant access by itself. Production keeps billing disabled. The Starter, Team and Business catalogue is not the checkout offer.
+
 1. Complete the owner-approved plan, price, feature limits, VAT/tax treatment, trial, cancellation, refund, failed-payment and grace policy. Keep unapproved plans inactive.
 2. In Stripe test mode, create one **KXRA Founding** product with recurring GBP prices of £29 monthly and £290 yearly. Copy only the two `price_…` identifiers. Do not place the Stripe secret key in a browser variable.
 3. Run `npm run staging:founding-plan:plan`, then the separately confirmed `apply` command, with the two price IDs supplied as `KXRA_STRIPE_MONTHLY_PRICE_ID` and `KXRA_STRIPE_ANNUAL_PRICE_ID`. The operator must verify the exact ADR 0046 limits and reject any existing mismatch before activation.
@@ -18,3 +20,18 @@ This playbook activates test-mode hosted billing sessions and subscription recon
 14. Rotate the webhook secret using Stripe's documented overlap procedure and rerun signature/replay checks. Record redacted session/event IDs, states, commit, environment and reviewer in acceptance evidence.
 
 Live mode, invoices/refunds, provider cancellation execution and accounting reconciliation remain disabled after this playbook. Accept them separately before any live-mode decision.
+
+## Staging signup, not a production change
+
+Self-service signup code is already present. Enabling it on staging is data and Auth configuration, not a new migration. Do not run this on production.
+
+```sql
+update kxra.hosted_self_service_config
+set enabled = true,
+    revision = revision + 1,
+    auth_settings_review = 'Staging review 2026-11-26: email confirmation is required before a workspace is created.',
+    updated_at = now()
+where singleton;
+```
+
+`auth_settings_review` must be 10 to 200 characters. The application also needs `KXRA_HOSTED_SELF_SERVICE_ENABLED=true`, `KXRA_ENVIRONMENT=staging`, and the staging Supabase project URL. In the Supabase dashboard, require email confirmation, and point the Before User Created hook at `kxra_private.before_user_created_with_self_service`. That function still sends invitation signups through `kxra_private.before_user_created`.

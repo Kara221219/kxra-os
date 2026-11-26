@@ -29,6 +29,10 @@ import {
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import Shell from "../../../components/Shell";
+import {
+  foundingCheckoutPrices,
+  listFoundingPlanOffers,
+} from "../../../lib/founding-plans";
 import OwnerOverview, {
   OwnerOverviewUnavailable,
 } from "../../../components/OwnerOverview";
@@ -235,6 +239,7 @@ export default async function Workspace({
     tour?: string;
     enquiry?: string;
     entry?: string;
+    billing?: string;
   }>;
 }) {
   let a: Actor;
@@ -748,15 +753,26 @@ export default async function Workspace({
             </Link>
           </div>
           <p className="notice">
-            The studios have been retired. New subscriptions are paused while
-            the offer is revised. Existing billing history is preserved; contact
-            support about an existing subscription.
+            {foundingCheckoutPrices()
+              ? "KXRA Founding is £29 a month or £290 a year for one organisation. Returning from checkout does not itself grant access."
+              : "New subscriptions are not offered in this environment. Existing billing history is preserved."}
           </p>
+          {queryParameters.billing === "success" && (
+            <p className="notice" role="status">
+              Checkout returned to Business Tools. A subscription starts only
+              after Stripe confirms it.
+            </p>
+          )}
+          {queryParameters.billing === "cancelled" && (
+            <p className="notice" role="status">
+              Checkout was cancelled. No subscription was started.
+            </p>
+          )}
           {customerAdministrator && (
             <BillingActions
-              enabled={process.env.KXRA_BILLING_ENABLED === "true"}
+              enabled={Boolean(foundingCheckoutPrices())}
               customerReady={billingCustomers.length > 0}
-              plans={[]}
+              plans={await listFoundingPlanOffers(a)}
             />
           )}
         </>
