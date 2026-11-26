@@ -27,9 +27,9 @@ function fixture() {
   next(root, "16.4.6");
   for (const app of ["os", "marketing", "email-worker"]) {
     write(path.join(root, "apps", app, "package.json"), {
-      dependencies: { next: app === "email-worker" ? "15.5.28" : "16.4.6" },
+      dependencies: { next: app === "email-worker" ? "15.5.29" : "16.4.6" },
     });
-    if (app === "email-worker") next(path.join(root, "apps", app), "15.5.28");
+    if (app === "email-worker") next(path.join(root, "apps", app), "15.5.29");
     if (app === "marketing") next(path.join(root, "apps", app), "16.4.6");
   }
   return { root, write, close: () => fs.rmSync(root, { recursive: true }) };
@@ -47,7 +47,7 @@ test("each application resolves its approved binary rather than the root version
     assert.deepEqual(marketing.webpackArguments, ["--webpack"]);
     assert.notEqual(marketing.binary, osNext.binary);
     for (const entry of [worker]) {
-      assert.equal(entry.version, "15.5.28");
+      assert.equal(entry.version, "15.5.29");
       assert.deepEqual(entry.webpackArguments, []);
       assert.notEqual(entry.binary, osNext.binary);
     }

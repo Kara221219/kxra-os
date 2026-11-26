@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const approved = {
   os: "16.4.6",
   marketing: "16.4.6",
-  "email-worker": "15.5.28",
+  "email-worker": "15.5.29",
 };
 
 export function applicationNext(application, workspace = root) {

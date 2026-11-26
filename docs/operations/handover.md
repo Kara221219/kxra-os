@@ -1675,4 +1675,4 @@ The connected-billing confirmation is shown only after a reload to `?billing=con
 
 ## 26 November — production-capable founding checkout
 
-Live keys and live Stripe events are gated to production billing. Staging and preview stay on test keys. The production migrator applies the 126-file application cohort and then the additive founding price-mode migration, skipping the two supabase fixture files that reuse numbers 0118 and 0119. Production seed SQL is present and was not executed. The Brand Studio entitlement remap is a proposal only.
+Live keys and live Stripe events are gated to production billing. Staging and preview stay on test keys. The production migrator applies the 126-file application cohort and then the additive founding price-mode migration, skipping the two supabase fixture files that reuse numbers 0118 and 0119. Production seed SQL is present and was not executed. The Brand Studio entitlement remap is a proposal only. The email worker remains on Next 15, now 15.5.29, with PostCSS 8.5.28.
