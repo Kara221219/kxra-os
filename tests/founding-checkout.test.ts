@@ -26,6 +26,27 @@ test("founding checkout stays closed when billing is off or the profile is not b
   );
 });
 
+test("production founding checkout does not require a staging capability profile", () => {
+  assert.deepEqual(
+    foundingCheckoutPrices({
+      ...prices,
+      KXRA_ENVIRONMENT: "production",
+    }),
+    {
+      monthly: prices.KXRA_STRIPE_MONTHLY_PRICE_ID,
+      annual: prices.KXRA_STRIPE_ANNUAL_PRICE_ID,
+    },
+  );
+  assert.equal(
+    foundingCheckoutPrices({
+      ...prices,
+      KXRA_ENVIRONMENT: "production",
+      KXRA_STAGING_CAPABILITY_PROFILE: "transactional-email",
+    })?.monthly,
+    prices.KXRA_STRIPE_MONTHLY_PRICE_ID,
+  );
+});
+
 test("founding checkout accepts only the two distinct configured test prices", () => {
   assert.deepEqual(foundingCheckoutPrices(prices), {
     monthly: prices.KXRA_STRIPE_MONTHLY_PRICE_ID,

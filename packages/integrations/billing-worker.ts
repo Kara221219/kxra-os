@@ -5,6 +5,7 @@ import type {
   StripeBillingCustomer,
   StripeHostedSession,
 } from "./stripe-hosted";
+import { assertBillingLivemode, billingModeName } from "./stripe-mode";
 
 export function billingWorkerDatabaseConfiguration(
   environment: Record<string, string | undefined> = process.env,
@@ -56,8 +57,12 @@ export async function recordStripeSubscriptionEvent(
   configuration?: pg.ClientConfig,
 ) {
   assertBillingEnabled();
-  if (event.livemode) throw Error("Live billing is prohibited");
+  assertBillingLivemode(event.livemode);
   return billingTransaction(async (database) => {
+    await database.query(
+      "select set_config('request.kxra.billing_mode',$1,true)",
+      [billingModeName()],
+    );
     const result = await database.query<{ state: string }>(
       `select kxra_private.record_stripe_subscription_event(
         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14
@@ -88,8 +93,12 @@ export async function recordStripeHostedSession(
   configuration?: pg.ClientConfig,
 ) {
   assertBillingEnabled();
-  if (session.livemode) throw Error("Live billing is prohibited");
+  assertBillingLivemode(session.livemode);
   return billingTransaction(async (database) => {
+    await database.query(
+      "select set_config('request.kxra.billing_mode',$1,true)",
+      [billingModeName()],
+    );
     const result = await database.query<{ state: string }>(
       `select kxra_private.record_stripe_billing_session(
         $1,$2,$3,$4,$5,$6,$7
@@ -113,8 +122,12 @@ export async function recordStripeBillingCustomer(
   configuration?: pg.ClientConfig,
 ) {
   assertBillingEnabled();
-  if (customer.livemode) throw Error("Live billing is prohibited");
+  assertBillingLivemode(customer.livemode);
   return billingTransaction(async (database) => {
+    await database.query(
+      "select set_config('request.kxra.billing_mode',$1,true)",
+      [billingModeName()],
+    );
     const result = await database.query<{ state: string }>(
       `select kxra_private.record_stripe_billing_customer($1,$2,$3,$4) state`,
       [

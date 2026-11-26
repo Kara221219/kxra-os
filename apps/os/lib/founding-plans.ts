@@ -17,12 +17,14 @@ export type FoundingPlanOffer = {
 };
 
 /** Billing stays off unless the environment flag is on. A declared staging
- * capability profile must be a billing profile; production leaves the flag false. */
+ * capability profile must be a billing profile. Production does not require
+ * that profile. */
 export function foundingCheckoutPrices(
   environment: Record<string, string | undefined> = process.env,
 ) {
+  const production = environment.KXRA_ENVIRONMENT === "production";
   const profile = environment.KXRA_STAGING_CAPABILITY_PROFILE;
-  if (profile && !billingProfiles.has(profile)) return null;
+  if (!production && profile && !billingProfiles.has(profile)) return null;
   if (environment.KXRA_BILLING_ENABLED !== "true") return null;
   const monthly = environment.KXRA_STRIPE_MONTHLY_PRICE_ID || "";
   const annual = environment.KXRA_STRIPE_ANNUAL_PRICE_ID || "";

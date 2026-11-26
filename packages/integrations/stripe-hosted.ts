@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertStripeSecret } from "./stripe-mode";
 
 type StripeTransport = (
   input: string | URL | Request,
@@ -44,47 +45,49 @@ export type StripeHostedSession = {
 const stripeId = (prefix: string) =>
   z.string().regex(new RegExp(`^${prefix}_[A-Za-z0-9_]{6,}$`));
 
-const checkoutResponse = z
-  .object({
-    id: stripeId("cs_test"),
-    object: z.literal("checkout.session"),
-    customer: stripeId("cus"),
-    mode: z.literal("subscription"),
-    livemode: z.literal(false),
-    status: z.literal("open"),
-    url: z.string().url().startsWith("https://checkout.stripe.com/"),
-    expires_at: z.number().int().positive(),
-  })
-  .passthrough();
-
-const portalResponse = z
-  .object({
-    id: stripeId("bps"),
-    object: z.literal("billing_portal.session"),
-    customer: stripeId("cus"),
-    livemode: z.literal(false),
-    created: z.number().int().positive(),
-    url: z.string().url().startsWith("https://billing.stripe.com/"),
-  })
-  .passthrough();
-
-const customerResponse = z
-  .object({
-    id: stripeId("cus"),
-    object: z.literal("customer"),
-    created: z.number().int().positive(),
-    livemode: z.literal(false),
-    name: z.string().min(1).max(240),
-    metadata: z.object({ kxra_intent_id: z.string().uuid() }).passthrough(),
-  })
-  .passthrough();
+function hostedResponses(mode: "test" | "live") {
+  const live = mode === "live";
+  return {
+    checkout: z
+      .object({
+        id: stripeId(live ? "cs_live" : "cs_test"),
+        object: z.literal("checkout.session"),
+        customer: stripeId("cus"),
+        mode: z.literal("subscription"),
+        livemode: z.literal(live),
+        status: z.literal("open"),
+        url: z.string().url().startsWith("https://checkout.stripe.com/"),
+        expires_at: z.number().int().positive(),
+      })
+      .passthrough(),
+    portal: z
+      .object({
+        id: stripeId("bps"),
+        object: z.literal("billing_portal.session"),
+        customer: stripeId("cus"),
+        livemode: z.literal(live),
+        created: z.number().int().positive(),
+        url: z.string().url().startsWith("https://billing.stripe.com/"),
+      })
+      .passthrough(),
+    customer: z
+      .object({
+        id: stripeId("cus"),
+        object: z.literal("customer"),
+        created: z.number().int().positive(),
+        livemode: z.literal(live),
+        name: z.string().min(1).max(240),
+        metadata: z.object({ kxra_intent_id: z.string().uuid() }).passthrough(),
+      })
+      .passthrough(),
+  };
+}
 
 function configuration() {
   if (process.env.KXRA_BILLING_ENABLED !== "true")
     throw Error("STRIPE_BILLING_DISABLED");
   const secret = process.env.STRIPE_SECRET_KEY || "";
-  if (!/^(?:sk|rk)_test_[A-Za-z0-9_]{20,}$/.test(secret))
-    throw Error("STRIPE_TEST_KEY_UNAVAILABLE");
+  const mode = assertStripeSecret(secret);
   const origin = process.env.KXRA_ORIGIN || "";
   const parsed = new URL(origin);
   if (
@@ -95,7 +98,7 @@ function configuration() {
   const portalConfiguration = process.env.STRIPE_PORTAL_CONFIGURATION_ID || "";
   if (!/^bpc_[A-Za-z0-9_]{6,}$/.test(portalConfiguration))
     throw Error("STRIPE_PORTAL_CONFIGURATION_UNAVAILABLE");
-  return { secret, origin, portalConfiguration };
+  return { secret, origin, portalConfiguration, mode };
 }
 
 async function stripePost(
@@ -148,7 +151,8 @@ export async function createStripeBillingCustomer(
   intent: BillingCustomerIntent,
   transport: StripeTransport = fetch,
 ): Promise<StripeBillingCustomer> {
-  const response = customerResponse.parse(
+  const { mode } = configuration();
+  const response = hostedResponses(mode).customer.parse(
     await stripePost(
       "/v1/customers",
       new URLSearchParams({
@@ -176,9 +180,9 @@ export async function createStripeCheckoutSession(
   intent: BillingSessionIntent,
   transport: StripeTransport = fetch,
 ): Promise<StripeHostedSession> {
-  const { origin } = configuration();
+  const { origin, mode } = configuration();
   if (!intent.provider_price_id) throw Error("STRIPE_PRICE_UNAVAILABLE");
-  const response = checkoutResponse.parse(
+  const response = hostedResponses(mode).checkout.parse(
     await stripePost(
       "/v1/checkout/sessions",
       new URLSearchParams({
@@ -211,8 +215,8 @@ export async function createStripePortalSession(
   intent: BillingSessionIntent,
   transport: StripeTransport = fetch,
 ): Promise<StripeHostedSession> {
-  const { origin, portalConfiguration } = configuration();
-  const response = portalResponse.parse(
+  const { origin, portalConfiguration, mode } = configuration();
+  const response = hostedResponses(mode).portal.parse(
     await stripePost(
       "/v1/billing_portal/sessions",
       new URLSearchParams({

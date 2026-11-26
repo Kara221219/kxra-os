@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { z } from "zod";
+import { foundingLiveBillingAllowed } from "./stripe-mode";
 
 export type VerifiedBillingWebhook = {
   id: string;
@@ -111,13 +112,16 @@ function timestamp(value: number | null | undefined) {
 
 export function normalizeStripeSubscriptionEvent(
   verified: VerifiedBillingWebhook,
+  environment: Record<string, string | undefined> = process.env,
 ): NormalizedStripeSubscriptionEvent {
   const event = subscriptionEventSchema.parse(verified.payload);
   if (event.id !== verified.id || event.type !== verified.type)
     throw new Error("BILLING_EVENT_IDENTITY_MISMATCH");
   if (event.created !== verified.created)
     throw new Error("BILLING_EVENT_CREATED_MISMATCH");
-  if (event.livemode) throw new Error("BILLING_LIVE_EVENT_PROHIBITED");
+  const live = foundingLiveBillingAllowed(environment);
+  if (event.livemode && !live) throw new Error("BILLING_LIVE_EVENT_PROHIBITED");
+  if (!event.livemode && live) throw new Error("BILLING_TEST_EVENT_PROHIBITED");
   const subscription = event.data.object;
   const item = subscription.items.data[0];
   // Stripe Basil 2025-03-31 moved billing periods from the subscription to

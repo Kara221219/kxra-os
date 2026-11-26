@@ -94,6 +94,7 @@ import {
   type BillingCustomerIntent,
   type BillingSessionIntent,
 } from "../../../../../packages/integrations/stripe-hosted";
+import { billingModeName } from "../../../../../packages/integrations/stripe-mode";
 import {
   foundingCheckoutPrices,
   foundingPriceAllowed,
@@ -1177,8 +1178,12 @@ async function handle(req: Request, ctx: Context) {
         intent = (
           await query<BillingSessionIntent>(
             a,
-            "select * from kxra.request_checkout_session($1,$2)",
-            [input.plan_version_id, input.request_id],
+            `with billing_mode as (
+               select set_config('request.kxra.billing_mode',$3,true) as mode
+             )
+             select session.* from billing_mode
+             join lateral kxra.request_checkout_session($1,$2) session on true`,
+            [input.plan_version_id, input.request_id, billingModeName()],
           )
         )[0];
       } else if (p[1] === "portal" && !input.plan_version_id) {

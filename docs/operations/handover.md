@@ -1672,3 +1672,7 @@ The verify workflow restores the Chromium user namespace on the Ubuntu 24.04 run
 ## 26 November — founding billing return and customer details
 
 The connected-billing confirmation is shown only after a reload to `?billing=connected`. Business Tools reads the organisation subscription: an active row shows the founding plan through its current period end and only Manage billing. The checkout return says confirmed when Stripe has already written that active row, and pending otherwise. Buying stays closed until the approved customer terms are a mandatory requirement and have been accepted, and the business name, address and country are stored. Apply `scripts/staging-founding-customer-gate.sql` on staging after the legal documents; do not apply it to production. The founding Brand Studio feature rows were not changed. Public pricing still links Request this plan to the existing access form.
+
+## 26 November — production-capable founding checkout
+
+Live keys and live Stripe events are gated to production billing. Staging and preview stay on test keys. The production migrator applies the 126-file application cohort and then the additive founding price-mode migration, skipping the two supabase fixture files that reuse numbers 0118 and 0119. Production seed SQL is present and was not executed. The Brand Studio entitlement remap is a proposal only.
