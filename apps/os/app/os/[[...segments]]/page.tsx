@@ -33,6 +33,13 @@ import {
   foundingCheckoutPrices,
   listFoundingPlanOffers,
 } from "../../../lib/founding-plans";
+import { foundingSuccessNotice } from "../../../lib/founding-billing-presentation";
+import {
+  foundingPurchaseReady,
+  loadFoundingCustomerGate,
+  loadFoundingSubscription,
+} from "../../../lib/founding-customer";
+import FoundingCustomerDetails from "../../../components/FoundingCustomerDetails";
 import OwnerOverview, {
   OwnerOverviewUnavailable,
 } from "../../../components/OwnerOverview";
@@ -728,6 +735,13 @@ export default async function Workspace({
             "select id from kxra.billing_customers where state='ACTIVE' limit 1",
           )
         : [];
+      const foundingGate = customerAdministrator
+        ? await loadFoundingCustomerGate(a)
+        : null;
+      const foundingSubscription = customerAdministrator
+        ? await loadFoundingSubscription(a)
+        : null;
+      const foundingActive = foundingSubscription?.state === "ACTIVE";
       content = (
         <>
           <Heading
@@ -759,8 +773,7 @@ export default async function Workspace({
           </p>
           {queryParameters.billing === "success" && (
             <p className="notice" role="status">
-              Checkout returned to Business Tools. A subscription starts only
-              after Stripe confirms it.
+              {foundingSuccessNotice(foundingActive)}
             </p>
           )}
           {queryParameters.billing === "cancelled" && (
@@ -768,11 +781,27 @@ export default async function Workspace({
               Checkout was cancelled. No subscription was started.
             </p>
           )}
+          {customerAdministrator &&
+            foundingGate &&
+            !foundingPurchaseReady(foundingGate) && (
+              <FoundingCustomerDetails
+                businessName={foundingGate.businessName}
+                businessAddress={foundingGate.businessAddress}
+                businessCountry={foundingGate.businessCountry}
+                termsInstalled={foundingGate.termsRequired}
+                terms={[]}
+              />
+            )}
           {customerAdministrator && (
             <BillingActions
               enabled={Boolean(foundingCheckoutPrices())}
               customerReady={billingCustomers.length > 0}
               plans={await listFoundingPlanOffers(a)}
+              purchaseReady={
+                foundingGate ? foundingPurchaseReady(foundingGate) : false
+              }
+              subscription={foundingSubscription}
+              connected={queryParameters.billing === "connected"}
             />
           )}
         </>

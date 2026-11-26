@@ -1,9 +1,16 @@
 import "../public-cream.css";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { onboardingPresentation } from "../../../../packages/workspace/onboarding-presentation";
 import { redirect } from "next/navigation";
 import OnboardingStepForm from "../../components/OnboardingStepForm";
+import FoundingCustomerDetails from "../../components/FoundingCustomerDetails";
 import { account, HttpError } from "../../lib/auth";
+import {
+  foundingPurchaseReady,
+  loadFoundingCustomerGate,
+  loadOutstandingTerms,
+} from "../../lib/founding-customer";
 import { query } from "../../../../packages/db";
 
 export const dynamic = "force-dynamic";
@@ -96,6 +103,24 @@ export default async function Onboarding({
       : progress[0].current_step;
 
   const presentation = onboardingPresentation(a);
+  const customerAdministrator =
+    a.organisation_kind === "CUSTOMER" && a.security_role === "ORG_ADMIN";
+  const foundingGate =
+    customerAdministrator && step === 2
+      ? await loadFoundingCustomerGate(a)
+      : null;
+  const requestHeaders = foundingGate ? await headers() : null;
+  const outstandingTerms =
+    foundingGate?.installed &&
+    foundingGate.termsRequired &&
+    !foundingGate.termsAccepted &&
+    requestHeaders
+      ? await loadOutstandingTerms(
+          a,
+          requestHeaders.get("user-agent"),
+          requestHeaders.get("x-forwarded-for"),
+        )
+      : [];
   return (
     <main className="onboarding-page">
       <aside className="onboarding-side">
@@ -158,6 +183,15 @@ export default async function Onboarding({
               : "verified invited email"
           }
         />
+        {foundingGate && !foundingPurchaseReady(foundingGate) && (
+          <FoundingCustomerDetails
+            businessName={foundingGate.businessName}
+            businessAddress={foundingGate.businessAddress}
+            businessCountry={foundingGate.businessCountry}
+            termsInstalled={foundingGate.termsRequired}
+            terms={outstandingTerms}
+          />
+        )}
       </section>
     </main>
   );

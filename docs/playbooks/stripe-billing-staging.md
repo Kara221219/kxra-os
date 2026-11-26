@@ -35,3 +35,9 @@ where singleton;
 ```
 
 `auth_settings_review` must be 10 to 200 characters. The application also needs `KXRA_HOSTED_SELF_SERVICE_ENABLED=true`, `KXRA_ENVIRONMENT=staging`, and the staging Supabase project URL. In the Supabase dashboard, require email confirmation, and point the Before User Created hook at `kxra_private.before_user_created_with_self_service`. That function still sends invitation signups through `kxra_private.before_user_created`.
+
+## Customer terms and business details
+
+Checkout does not treat an empty legal-requirement list as acceptance. A plan can be bought only after the organisation has an active mandatory approved terms requirement, that requirement is accepted, and the customer administrator has recorded a business name, address and country. The hosted review migration set is closed, so this is a staging function change rather than a new numbered migration. Do not apply it to production.
+
+After `npm run staging:legal:apply`, apply `scripts/staging-founding-customer-gate.sql` on the staging database. It copies the approved KXRA Business Subscription Terms onto each self-service organisation, replaces hosted provisioning so later signups do the same, and adds `kxra.save_founding_business_details` plus `kxra.founding_customer_gate`. Onboarding step 2 and Business Tools collect the three business fields. Terms are accepted through the existing presentation and `kxra.record_legal_response` path. Until this SQL is applied, Choose plan stays closed.

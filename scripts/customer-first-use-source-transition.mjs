@@ -22,7 +22,7 @@ const expected = {
       priorSha256:
         "7b112f91e130f680aa13609e1a72377d9f0e5295bad60de5979d92f19b439a6a",
       sha256:
-        "39e98a4fd7796a41269d8af33ae36bdc761dc5167d4ca07b6b91cc8e7c8714ab",
+        "f7a8202135fbab5420551dddc98d1e1909c5ec58b0708bda93d420597ae98a44",
     },
     {
       path: "apps/os/components/TeamWorkspace.tsx",

@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import {
+  billingConnectedHref,
+  foundingActiveLabel,
+  foundingConnectedMessage,
+} from "../lib/founding-billing-presentation";
 
 type Plan = {
   id: string;
@@ -62,14 +67,26 @@ export default function BillingActions({
   enabled,
   customerReady,
   plans,
+  purchaseReady,
+  subscription,
+  connected,
 }: {
   enabled: boolean;
   customerReady: boolean;
   plans: Plan[];
+  purchaseReady: boolean;
+  subscription: {
+    state: string;
+    currentPeriodEnd: Date | string | null;
+  } | null;
+  connected: boolean;
 }) {
+  const active = subscription?.state === "ACTIVE";
   const [hydrated, setHydrated] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    connected && customerReady ? foundingConnectedMessage : "",
+  );
   useEffect(() => setHydrated(true), []);
 
   async function open(kind: "checkout" | "portal", plan?: string) {
@@ -90,8 +107,7 @@ export default function BillingActions({
     setMessage("");
     try {
       await createCustomer();
-      setMessage("Secure test billing is connected. Refreshing plans…");
-      window.location.reload();
+      window.location.assign(billingConnectedHref(window.location.href));
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Billing customer unavailable",
@@ -116,28 +132,41 @@ export default function BillingActions({
         quoted independently and is never included by subscribing.
       </p>
       <div className="record-list">
-        {plans.map((plan) => (
-          <article className="record" key={plan.id}>
-            <div className="record-top">
-              <h3>{plan.name}</h3>
-              <strong>
-                {price(plan)} / {plan.billing_interval.toLowerCase()}
-              </strong>
-            </div>
-            <p>{plan.commercial_copy}</p>
-            <button
-              type="button"
-              disabled={!hydrated || !enabled || !customerReady || !!busy}
-              onClick={() => open("checkout", plan.id)}
-            >
-              {busy === plan.id ? "Opening secure checkout…" : "Choose plan"}
-            </button>
-          </article>
-        ))}
-        {!plans.length && (
+        {active && (
+          <p role="status">
+            {foundingActiveLabel(subscription?.currentPeriodEnd)}
+          </p>
+        )}
+        {!active &&
+          purchaseReady &&
+          plans.map((plan) => (
+            <article className="record" key={plan.id}>
+              <div className="record-top">
+                <h3>{plan.name}</h3>
+                <strong>
+                  {price(plan)} / {plan.billing_interval.toLowerCase()}
+                </strong>
+              </div>
+              <p>{plan.commercial_copy}</p>
+              <button
+                type="button"
+                disabled={!hydrated || !enabled || !customerReady || !!busy}
+                onClick={() => open("checkout", plan.id)}
+              >
+                {busy === plan.id ? "Opening secure checkout…" : "Choose plan"}
+              </button>
+            </article>
+          ))}
+        {!active && purchaseReady && !plans.length && (
           <div className="empty">
             No subscription plan has completed commercial approval.
           </div>
+        )}
+        {!active && !purchaseReady && (
+          <p>
+            Record the business name, address and country, and accept the
+            customer terms, before choosing a plan.
+          </p>
         )}
       </div>
       <div className="record-actions" style={{ marginTop: 16 }}>

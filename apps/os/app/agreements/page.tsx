@@ -4,6 +4,11 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { account, HttpError } from "../../lib/auth";
+import FoundingCustomerDetails from "../../components/FoundingCustomerDetails";
+import {
+  foundingPurchaseReady,
+  loadFoundingCustomerGate,
+} from "../../lib/founding-customer";
 import { query } from "../../../../packages/db";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +59,10 @@ export default async function AgreementsPage() {
     )
   )[0];
   if (gate?.allowed) redirect("/os");
+  const foundingGate =
+    a.organisation_kind === "CUSTOMER" && a.security_role === "ORG_ADMIN"
+      ? await loadFoundingCustomerGate(a)
+      : null;
   return (
     <main className="login legal-page">
       <section className="auth-panel legal-panel">
@@ -64,6 +73,15 @@ export default async function AgreementsPage() {
           {` ${a.organisation_name} `}is accepted. Your response is stored with
           the exact version and SHA-256 shown below.
         </p>
+        {foundingGate && !foundingPurchaseReady(foundingGate) && (
+          <FoundingCustomerDetails
+            businessName={foundingGate.businessName}
+            businessAddress={foundingGate.businessAddress}
+            businessCountry={foundingGate.businessCountry}
+            termsInstalled={foundingGate.termsRequired || documents.length > 0}
+            terms={[]}
+          />
+        )}
         {documents.map((document) => (
           <article className="legal-document" key={document.presentation_id}>
             <header>

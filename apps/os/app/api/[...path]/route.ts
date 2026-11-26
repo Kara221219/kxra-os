@@ -100,6 +100,10 @@ import {
   listFoundingPlanOffers,
 } from "../../../lib/founding-plans";
 import {
+  foundingPurchaseReady,
+  loadFoundingCustomerGate,
+} from "../../../lib/founding-customer";
+import {
   recordStripeBillingCustomer,
   recordStripeHostedSession,
 } from "../../../../../packages/integrations/billing-worker";
@@ -1164,6 +1168,12 @@ async function handle(req: Request, ctx: Context) {
         .parse(await body(req));
       let intent: BillingSessionIntent | undefined;
       if (p[1] === "checkout" && input.plan_version_id) {
+        if (!foundingPurchaseReady(await loadFoundingCustomerGate(a)))
+          throw new HttpError(
+            409,
+            "Accept the customer terms and record the business name, address and country before choosing a plan.",
+            "CUSTOMER_DETAILS_REQUIRED",
+          );
         intent = (
           await query<BillingSessionIntent>(
             a,
