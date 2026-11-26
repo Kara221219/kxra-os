@@ -195,7 +195,6 @@ test("all hosted entrypoints refuse every command before target configuration or
   );
   for (const script of [
     "staging-migrations",
-    "production-migrations",
     "staging-seeds",
     "production-bootstrap",
   ])
@@ -222,4 +221,31 @@ test("all hosted entrypoints refuse every command before target configuration or
       assert.match(r.stderr, /HOSTED_RELEASE_FIXTURE_MIGRATION/);
       assert.ok(!fs.existsSync(marker));
     }
+  // Production migrations use the application cohort, so the supabase fixture
+  // pair is not scanned. The command still stops on the production target
+  // guard before any database connection.
+  for (const command of ["plan", "apply", "verify"]) {
+    const r = spawnSync(
+      process.execPath,
+      ["--import", preload, "scripts/production-migrations.mjs", command],
+      {
+        cwd: root,
+        env: {
+          PATH: process.env.PATH,
+          HOME: owned,
+          NODE_ENV: "production",
+          KXRA_RELEASE_TRIPWIRE: marker,
+          KXRA_AUTH_MODE: "fixture",
+          KXRA_ENVIRONMENT: "production",
+          KXRA_RELEASE_ALLOW_FIXTURES: "true",
+        },
+        encoding: "utf8",
+        timeout: 10000,
+      },
+    );
+    assert.equal(r.status, 1, "production-migrations:" + command);
+    assert.match(r.stderr, /Production migration guard rejected/);
+    assert.doesNotMatch(r.stderr, /HOSTED_RELEASE_FIXTURE_MIGRATION/);
+    assert.ok(!fs.existsSync(marker));
+  }
 });
