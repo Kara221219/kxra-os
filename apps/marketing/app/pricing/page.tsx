@@ -43,6 +43,9 @@ export default function Pricing() {
           </Link>
         </article>
       </div>
+      <p>
+        <Link href="/#request-access">Request this plan</Link>
+      </p>
       <h2>Separate services</h2>
       <div className="ref-three">
         {sprintPackages.map((item) => (
