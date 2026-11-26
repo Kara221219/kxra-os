@@ -47,6 +47,16 @@ function offerCopy(interval: string) {
   return "KXRA Founding for one organisation, billed monthly. Custom work is quoted separately.";
 }
 
+// Customer organisation admins can read plan versions. price_references is
+// platform-owner only, so the same Stripe price ID is matched on the version.
+export const foundingPlanListSql = `select v.id::text as id, p.name, v.amount_minor::text as amount_minor,
+            v.currency, v.billing_interval
+       from kxra.plan_versions v
+       join kxra.plans p on p.id = v.plan_id
+      where p.plan_key = 'founding' and p.state = 'ACTIVE' and v.state = 'ACTIVE'
+        and v.provider_price_reference = any($1::text[])
+      order by v.version`;
+
 export async function listFoundingPlanOffers(
   actor: Principal,
   environment: Record<string, string | undefined> = process.env,
@@ -59,19 +69,7 @@ export async function listFoundingPlanOffers(
     amount_minor: string;
     currency: string;
     billing_interval: string;
-  }>(
-    actor,
-    `select v.id::text as id, p.name, v.amount_minor::text as amount_minor,
-            v.currency, v.billing_interval
-       from kxra.plan_versions v
-       join kxra.plans p on p.id = v.plan_id
-       join kxra.price_references r on r.plan_version_id = v.id
-      where p.plan_key = 'founding' and p.state = 'ACTIVE' and v.state = 'ACTIVE'
-        and r.provider = 'STRIPE' and r.environment = 'TEST' and r.state = 'ACTIVE'
-        and r.provider_price_id = any($1::text[])
-      order by v.version`,
-    [[prices.monthly, prices.annual]],
-  );
+  }>(actor, foundingPlanListSql, [[prices.monthly, prices.annual]]);
   return rows.map((row): FoundingPlanOffer => ({
     ...row,
     commercial_copy: offerCopy(row.billing_interval),

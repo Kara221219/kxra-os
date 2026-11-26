@@ -11,6 +11,7 @@ import {
   type BillingCustomerIntent,
   type BillingSessionIntent,
 } from "../packages/integrations/stripe-hosted";
+import { foundingPlanListSql } from "../apps/os/lib/founding-plans";
 import { runtimeFile } from "./support/runtime";
 
 const config = JSON.parse(
@@ -95,6 +96,58 @@ async function fixture(
     );
   return { org, account, version, customer, price };
 }
+
+test("customer organisation admin receives founding plans without reading price references", () =>
+  tx(async (db) => {
+    const { org, account } = await fixture(db);
+    const monthly = `price_${crypto.randomBytes(8).toString("hex")}`;
+    const annual = `price_${crypto.randomBytes(8).toString("hex")}`;
+    const existing = await db.query<{ id: string }>(
+      "select id from kxra.plans where plan_key='founding'",
+    );
+    const plan = existing.rows[0]?.id || crypto.randomUUID();
+    if (!existing.rows[0])
+      await db.query(
+        "insert into kxra.plans(id,plan_key,name,state) values($1,'founding','KXRA Founding','ACTIVE')",
+        [plan],
+      );
+    const versionBase = (
+      await db.query<{ version: number }>(
+        "select coalesce(max(version),0)::int as version from kxra.plan_versions where plan_id=$1",
+        [plan],
+      )
+    ).rows[0].version;
+    for (const [offset, interval, price] of [
+      [1, "MONTH", monthly],
+      [2, "YEAR", annual],
+    ] as const) {
+      const version = crypto.randomUUID();
+      await db.query(
+        `insert into kxra.plan_versions(
+          id,plan_id,version,state,currency,amount_minor,billing_interval,tax_behavior,
+          provider_price_reference,effective_at
+         ) values($1,$2,$3,'ACTIVE','GBP',2900,$4,'EXCLUSIVE',$5,now())`,
+        [version, plan, versionBase + offset, interval, price],
+      );
+      await db.query(
+        `insert into kxra.price_references(
+          plan_version_id,provider,provider_price_id,environment,state
+         ) values($1,'STRIPE',$2,'TEST','ACTIVE')`,
+        [version, price],
+      );
+    }
+    await as(db, account, org);
+    const offered = await db.query(foundingPlanListSql, [[monthly, annual]]);
+    assert.deepEqual(offered.rows.map((row) => row.billing_interval).sort(), [
+      "MONTH",
+      "YEAR",
+    ]);
+    const hidden = await db.query(
+      "select provider_price_id from kxra.price_references where provider_price_id=any($1::text[])",
+      [[monthly, annual]],
+    );
+    assert.equal(hidden.rows.length, 0);
+  }));
 
 test("billing customer bootstrap derives organization and records one test customer", () =>
   tx(async (db) => {
