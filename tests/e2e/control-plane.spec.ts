@@ -156,6 +156,10 @@ test("AT-22 owner overview and website enquiries are operational", async ({
   await expect(
     page.getByRole("heading", { name: "Website enquiries" }),
   ).toBeVisible();
+  await page
+    .getByRole("link", { name: /^Open enquiry/ })
+    .first()
+    .click();
   await expect(page.getByText(publicMarker, { exact: true })).toBeVisible();
 });
 

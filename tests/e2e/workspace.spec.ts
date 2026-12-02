@@ -69,7 +69,7 @@ async function navigate(page: Page, name: string) {
   await desktopLink.click();
 }
 
-test("owner sign-in, typed Idea creation and persistence", async ({
+test("owner sign-in reaches the team workspace and signs out", async ({
   page,
 }, testInfo) => {
   const loginResponse = await page.goto("/login");
@@ -93,11 +93,11 @@ test("owner sign-in, typed Idea creation and persistence", async ({
   ).toBe(true);
   await navigate(page, "Workspace");
   await expect(
-    page.getByRole("heading", { name: "Team workspace", exact: true }),
+    page.getByRole("heading", { name: "Your team workspace", exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Team workspace", exact: true }),
+    page.getByRole("heading", { name: "Your team workspace", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(
