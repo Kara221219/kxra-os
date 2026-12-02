@@ -111,8 +111,8 @@ export default function Platform() {
           ))}
         </div>
         <div className="actions">
-          <Link className="button" href="/partner">
-            Register your interest
+          <Link className="button" href="/pricing">
+            See founding pricing
           </Link>
           <Link className="button ghost" href="/custom-projects">
             Discuss a custom project

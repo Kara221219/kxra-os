@@ -58,7 +58,7 @@ Do not run these against staging. Do not create keys in this repository. Do not 
 
 1. Inspect the production database read-only. Do not assume it is empty.
 2. Apply the production migration set with `npm run production:db:plan`, then the confirmed `apply`. That set is the 126-file application cohort plus `0127_founding_price_environment.sql`. It does not apply `supabase/migrations/0118_fixture_paired_agents.sql` or `0119_paired_transport_confinement.sql`. The decision is in `docs/operations/production-migration-set.md`.
-3. Apply `scripts/production-founding-legal.sql`.
+3. Apply `scripts/production-founding-legal.sql`. That file is the approved pack. `scripts/production-founding-legal-v2.sql` is a draft pending owner approval and must not be applied.
 4. Apply `scripts/production-founding-customer-gate.sql`.
 5. Create the live £29 and £290 prices in Stripe live mode. Apply `scripts/production-founding-plan.sql` with those two price IDs as `monthly_price` and `annual_price`. The file stores them as `LIVE`.
 6. Point the Stripe live webhook at `https://<production-origin>/api/webhooks/stripe` for the subscription events already used in staging.

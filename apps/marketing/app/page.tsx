@@ -117,9 +117,7 @@ export default function Home() {
             <p className="studio-note">Q2 campaign budget</p>
             <p className="studio-approved">Approved</p>
             <p className="studio-meta">Impact: High · Confidence: 85%</p>
-            <Link href="/business-sprints#decision-review">
-              View rationale →
-            </Link>
+            <Link href="/pricing">View the founding plan →</Link>
           </article>
           <article className="studio-card studio-card-assistant">
             <p className="studio-kicker">Sample assistant</p>

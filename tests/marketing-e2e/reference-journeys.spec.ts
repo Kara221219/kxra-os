@@ -116,9 +116,15 @@ test("help categories, body search, articles and related links are real routes",
   const response = await page.goto("/help/not-a-real-article");
   expect(response?.status()).toBe(404);
 });
+test("retired partner pages redirect home", async ({ page }) => {
+  const response = await page.goto("/partner");
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/$/);
+});
 test("partner learning and local scope planning lead to a validated application form", async ({
   page,
 }) => {
+  test.skip(true, "Partner pages now redirect home.");
   test.setTimeout(60000);
   let posts = 0;
   page.on("request", (r) => {
@@ -182,7 +188,7 @@ test("authored sitemap routes are reachable", async ({ request }, info) => {
   ].map((match) => new URL(match[1]).pathname);
   expect(paths).toContain("/apps/travel-desk");
   expect(paths).toContain("/help/source-withdrawal");
-  expect(paths).toContain("/partner/workshop");
+  expect(paths).not.toContain("/partner/workshop");
   expect(new Set(paths).size).toBe(paths.length);
   for (const path of paths) {
     const response = await request.get(path);

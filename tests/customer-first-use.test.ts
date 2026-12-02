@@ -194,7 +194,7 @@ test("onboarding payloads, repeated-save guard and all authority-bearing sources
     "apps/os/components/CustomerConnections.production.tsx":
       "6a8cbc859d19345d44bc08ff9b52a0970c2332221bd7d26642d66cefdcf01429",
     "apps/marketing/app/page.tsx":
-      "0cffa4c7981b36098f7beed1bd7f65ff79a69cd86a733d5365501bf83ed4cf2a",
+      "5056ef0360191b978e95c1c3e7d73ae6ff0aeff631e9c25c85e5ebb2aa3fa4f5",
     "scripts/verify-build-budgets.mjs":
       "aeaf73c4a067e34f1b7fbf2e53be49890e8966200df5453ea9a6ba681597b748",
   };

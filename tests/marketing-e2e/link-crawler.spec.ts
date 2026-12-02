@@ -10,14 +10,7 @@ test("public links and linked buttons resolve on desktop and mobile widths", asy
       ? { width: 390, height: 844 }
       : { width: 1280, height: 900 },
   );
-  const queue = [
-    "/",
-    "/how-we-work",
-    "/insights",
-    "/about-us",
-    "/lets-connect",
-    "/careers",
-  ];
+  const queue = ["/", "/how-we-work", "/about-us", "/lets-connect"];
   const seen = new Set<string>();
   const failures: string[] = [];
   const enqueue = (href: string, path: string) => {

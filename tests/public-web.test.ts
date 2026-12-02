@@ -2,10 +2,27 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   assertGlobalAddress,
+  assertPublicWebsiteUrl,
   extractPublicSourceText,
   fetchPublicSnapshot,
   type PinnedPublicTransport,
 } from "../packages/integrations/public-web";
+
+test("public website URLs accept only public https origins", () => {
+  assert.equal(
+    assertPublicWebsiteUrl("https://www.example.com/about"),
+    "https://www.example.com/about",
+  );
+  for (const locator of [
+    "http://example.com",
+    "https://localhost/private",
+    "https://127.0.0.1/private",
+    "https://10.0.0.2/private",
+    "https://user:pass@example.com/private",
+    "https://example.com:8443/private",
+  ])
+    assert.throws(() => assertPublicWebsiteUrl(locator));
+});
 
 test("AT-27 public source fetch pins validated addresses and revalidates redirects", async () => {
   const calls: { url: string; addresses: readonly string[] }[] = [];

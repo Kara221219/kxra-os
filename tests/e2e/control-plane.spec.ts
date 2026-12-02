@@ -122,7 +122,7 @@ async function expectNoDocumentOverflow(page: Page) {
   );
 }
 
-test("AT-22 owner Dashboard, Portfolio and Idea Inbox are operational", async ({
+test("AT-22 owner overview and website enquiries are operational", async ({
   page,
   request,
 }) => {
@@ -152,90 +152,11 @@ test("AT-22 owner Dashboard, Portfolio and Idea Inbox are operational", async ({
     page.getByRole("heading", { name: "Your operating overview" }),
   ).toBeVisible();
   await expect(page.locator(".owner-metric")).toHaveCount(4);
-  await navigate(page, "Venture overview");
+  await navigate(page, "Website enquiries");
   await expect(
-    page.getByRole("heading", { name: "Venture operating overview" }),
-  ).toBeVisible();
-  await expect(page.locator(".control-section")).toHaveCount(4);
-  for (const section of [
-    "Today",
-    "Needs your decision",
-    "At risk",
-    "Recent activity",
-  ]) {
-    await expect(
-      page.getByText(section, { exact: true }).first(),
-    ).toBeVisible();
-  }
-
-  await navigate(page, "Improvement Loop");
-  await expect(
-    page.getByRole("heading", { name: "Improvement Loop" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", {
-      name: "Observe → test → measure → decide → improve",
-    }),
-  ).toBeVisible();
-  await expect(page.getByText("Automatic consequential actions")).toBeVisible();
-  await expect(page.getByLabel("Improvement stages")).toBeVisible();
-
-  await navigate(page, "Portfolio");
-  await expect(page.getByRole("heading", { name: "Portfolio" })).toBeVisible();
-  await expect(page.locator(".portfolio-table tbody tr")).toHaveCount(10);
-  await expect(page.getByText("Page 1 of 2", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Next →" }).click();
-  await expect(page.locator(".portfolio-table tbody tr")).toHaveCount(2);
-  await expect(
-    page.getByText("NOT ASSESSED", { exact: true }).first(),
-  ).toBeVisible();
-  const portfolioFilter = page.locator("form.filter-bar");
-  await portfolioFilter
-    .locator('select[name="stage"]')
-    .selectOption("VALIDATION");
-  await portfolioFilter.getByRole("button", { name: "Apply" }).click();
-  await expect(page.locator(".portfolio-table tbody tr")).toHaveCount(4);
-
-  await navigate(page, "Idea Inbox");
-  await expect(page.getByRole("heading", { name: "Idea Inbox" })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Submit an idea" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Unverified enquiries" }),
+    page.getByRole("heading", { name: "Website enquiries" }),
   ).toBeVisible();
   await expect(page.getByText(publicMarker, { exact: true })).toBeVisible();
-  await expect(
-    page.getByText("UNVERIFIED", { exact: true }).first(),
-  ).toBeVisible();
-  const ideaTitle = `Browser-owned idea ${crypto.randomUUID()}`;
-  const ideaForm = page.locator("form").filter({
-    has: page.getByRole("heading", { name: "Submit an idea", exact: true }),
-  });
-  await ideaForm.getByLabel("Title", { exact: true }).fill(ideaTitle);
-  await ideaForm
-    .getByLabel("Raw idea", { exact: true })
-    .fill("Synthetic browser-owned idea; no external action.");
-  const ideaSaved = page.waitForResponse((response) => {
-    const url = new URL(response.url());
-    return (
-      response.request().method() === "POST" &&
-      url.origin === new URL(page.url()).origin &&
-      url.pathname === "/api/ideas" &&
-      response.request().postDataJSON()?.title === ideaTitle
-    );
-  });
-  await ideaForm
-    .getByRole("button", { name: "Submit idea", exact: true })
-    .click();
-  expect((await ideaSaved).status()).toBe(201);
-  await expect(
-    page.getByRole("heading", { name: ideaTitle, exact: true }),
-  ).toBeVisible();
-  await expect(page.locator(".idea-card").first()).toBeVisible();
-  await expect(
-    page.getByText("NOT ASSESSED", { exact: true }).first(),
-  ).toBeVisible();
 });
 
 test("AT-24 owner Work Log and redacted Admin are real, linked and bounded", async ({
@@ -330,30 +251,10 @@ test("AT-22 partner Idea access and owner control routes fail closed", async ({
   await expect(
     page.getByRole("heading", { name: "Your project workspace" }),
   ).toBeVisible();
-  for (const ownerLink of [
-    "Dashboard",
-    "Improvement Loop",
-    "Portfolio",
-    "Routines",
-    "Work Log",
-    "Admin",
-  ])
+  for (const ownerLink of ["Work Log", "Admin", "Routines"])
     await expect(
       page.getByRole("link", { name: ownerLink, exact: true }),
     ).toHaveCount(0);
-
-  await navigate(page, "Ideas");
-  const title = `Partner control-plane ${Date.now()}`;
-  await page.getByLabel("Title", { exact: true }).fill(title);
-  await page.locator('select[name="project_id"]').selectOption(projectTwo);
-  await page
-    .getByLabel("Raw idea")
-    .fill("Partner-owned typed Idea acceptance fixture.");
-  await page.getByRole("button", { name: "Submit idea" }).click();
-  await expect(page.getByRole("status")).toHaveText("Idea submitted to KXRA.");
-  await expect(
-    page.getByRole("heading", { name: title, exact: true }),
-  ).toBeVisible();
 
   const forbidden = await page.evaluate(async () => {
     const responses = await Promise.all(
@@ -379,9 +280,9 @@ test("Milestone 2 control surfaces reflow at frozen widths and 200%", async ({
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/os");
     await expectNoDocumentOverflow(page);
-    await page.goto("/os/portfolio");
+    await page.goto("/os/workspace");
     await expectNoDocumentOverflow(page);
-    await page.goto("/os/ideas");
+    await page.goto("/os/files");
     await expectNoDocumentOverflow(page);
     await page.goto("/os/routines");
     await expectNoDocumentOverflow(page);

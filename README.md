@@ -59,7 +59,7 @@ After both staging previews exist, `staging:acceptance:plan` and `staging:accept
 - Private-by-default immutable file versions, idempotent uploads, explicit quarantine/scan/extract/index states, RLS-inheriting chunks, hash-verified private download proxy and object reconciliation. Local scanner/extractor adapters are deterministic test doubles and refuse production use.
 - Typed, versioned agents, skills, tools, model policies, run attempts, budget reservations, QA and delivery evidence. Genesis definitions remain non-executable drafts except for the narrowly approved local Ask contract.
 - Project workrooms with shared, attributed discussions and replies, current-membership checks and discussion-only context exports. Private owner advisory packs retain evidence, uncertainty and reviewed score matrices; ranking is computed in code and grants no execution authority.
-- Brand Studio and Video Studio are retired. Their historical schema and modules remain for data continuity; UI/API entrypoints no longer provide creation or generation. New checkout is only the KXRA Founding monthly and annual prices, and only when billing is enabled. Production keeps billing disabled.
+- KXRA is a shared workspace for people and AI agents: rooms, threads and files. Checkout is the Founding plan at £29 a month or £290 a year, and only when billing is enabled. Production live billing stays off until the owner follows the go-live checklist.
 - Nine typed routine manifests with exact version hashes, schedule/event/business/exchange-calendar triggers, project scopes, service identities, idempotent logical slots, worker leases, checkpoints, bounded retries and disabled notification intents. Every imported routine remains draft and disabled until exact owner approval; no external scheduler or sender is connected.
 - One-use WhatsApp pairing challenges bound to the current account, phone digest and exact Meta number identity; explicit current project selection; signed-worker ingress deduplication; bounded intent records; media quarantine and voice consent; takeover/revocation checks; and disabled outbound intents. No webhook, provider media fetch, transcription, model call or Meta send is connected.
 - Independent `apps/marketing` public build with platform, business-sprint, custom-project, industry, company, contact, historical legal and retired-studio routes; original layered storytelling; reduced-motion, 320 px, 200% text and no-JavaScript fallbacks; and a private-app login redirect.
@@ -84,7 +84,7 @@ Legal placeholders, local fake events and synthetic accounts are test data only.
 | `packages/domain`        | Validation, state contracts, exact money and score formulas                |
 | `packages/authz`         | Provider contract, local fake, join intent and session controls            |
 | `packages/ai`            | Authorized evidence envelopes and deterministic local model execution      |
-| `packages/brand-studio`  | Preserved historical studio contracts; product entrypoints retired |
+| `packages/integrations`  | Stripe, billing and public web helpers |
 | `packages/workrooms` | Validated discussion/review inputs and deterministic advisory scoring |
 | `packages/storage`       | Private object adapters, bounded local processing and reconciliation       |
 | `packages/integrations`  | Restricted workers, disabled provider contracts and signature foundations  |

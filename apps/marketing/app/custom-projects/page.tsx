@@ -18,8 +18,8 @@ export default function CustomProjects() {
             Decision Review is £250 and a Business Improvement Sprint is £750.
             Each request is assessed before an exact proposal is issued.
           </p>
-          <Link className="button" href="/business-sprints">
-            Explore business sprints
+          <Link className="button" href="/pricing">
+            See founding pricing
           </Link>
           <h3>How it works</h3>
           <ol>
@@ -45,8 +45,8 @@ export default function CustomProjects() {
             Confidential material should be shared only through an approved
             private workspace after onboarding.
           </p>
-          <Link className="button" href="/submit-opportunity">
-            Submit an opportunity
+          <Link className="button" href="/contact">
+            Contact KXRA
           </Link>
         </div>
       </section>

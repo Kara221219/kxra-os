@@ -108,16 +108,9 @@ test("original articles, resource guides and approach controls have real outcome
   await expect(page.locator("main")).toContainText("no executable CLI");
   await expect(page.getByRole("link", { name: /Download/i })).toHaveCount(0);
   await page.goto("/alternatives");
-  await page
-    .getByRole("group", { name: "Approaches to compare" })
-    .getByRole("button", { name: "Scoped implementation" })
-    .click();
-  await expect(page.locator(".comparison-review")).toContainText(
-    "an exact proposal",
-  );
-  await page.getByRole("link", { name: "Explore this approach" }).click();
+  await expect(page).toHaveURL(/\/pricing$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Bring KXRA a business need, issue or opportunity.",
+    "Workspace plans",
   );
 });
 

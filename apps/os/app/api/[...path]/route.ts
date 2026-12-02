@@ -1117,12 +1117,6 @@ async function handle(req: Request, ctx: Context) {
       }
       throw new HttpError(404, "Not found");
     }
-    if (p[0] === "brand-studio" || p[0] === "video-studio")
-      throw new HttpError(
-        410,
-        "This studio has been retired",
-        "FEATURE_RETIRED",
-      );
     if (p[0] === "plans" && method === "GET")
       return json(await listFoundingPlanOffers(a));
     if (p[0] === "billing-customers" && method === "POST" && !p[1]) {
@@ -4135,27 +4129,6 @@ async function handle(req: Request, ctx: Context) {
       ].includes(e.message)
     )
       return json({ error: "Security action unavailable" }, 400);
-    if (
-      e instanceof Error &&
-      [
-        "BRAND_SOURCE_URL_INVALID",
-        "BRAND_SOURCE_URL_NOT_PUBLIC_HTTPS",
-        "BRAND_SOURCE_CONTENT_INVALID",
-        "BRAND_GENERATION_INPUT_INVALID",
-      ].includes(e.message)
-    )
-      return json({ error: "Brand Studio input is unavailable" }, 400);
-    if (
-      e instanceof Error &&
-      e.message === "BRAND_GENERATION_PROVIDER_UNAVAILABLE"
-    )
-      return json(
-        {
-          error: "Brand generation is unavailable in this environment",
-          code: "BRAND_GENERATION_PROVIDER_UNAVAILABLE",
-        },
-        503,
-      );
     const code = (e as { code?: string }).code;
     if (code === "42501") return json({ error: "Access unavailable" }, 403);
     if (["23503", "23505", "23514", "P0001", "22P02"].includes(code || ""))

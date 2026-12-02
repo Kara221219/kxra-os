@@ -156,7 +156,7 @@ test("rendered owner overview labels source, scope, time windows and bounded lis
     "/os/work-log",
     "/os/support",
     "/os/admin#release-gate",
-    "/os/venture-overview",
+    "/os/workspace",
   ])
     assert.ok(html.includes(`href="${href}"`), href);
   assert.ok(!html.includes("never-return@example.invalid"));
@@ -244,10 +244,6 @@ test("owner navigation preserves every established destination and adds guarded 
     "",
     "start",
     "workspace",
-    "operating-model",
-    "improvements",
-    "portfolio",
-    "ideas",
     "projects",
     "tasks",
     "tools",
@@ -271,7 +267,6 @@ test("owner navigation preserves every established destination and adds guarded 
     "admin",
     "review-operations",
     "enquiries",
-    "venture-overview",
   ])
     assert.ok(paths.includes(path), path);
   assert.ok(
