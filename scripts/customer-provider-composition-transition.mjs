@@ -20,6 +20,12 @@ export const customerProviderCompositionTransitions = Object.freeze({
     successor:
       "43c867471a5e60268d6c55830c5cdd13c510efc30cfbca8524fd8dc61429d98f",
   }),
+  "apps/os/app/globals.css": Object.freeze({
+    historical:
+      "4b24c8ab9587876d48cd0b3ce99731ccc7664c4efa807965c756270f5e90ecc3",
+    successor:
+      "f6a5685319525be67008f4ab6993b949a4ffa628f98039a67b5740ddbb9b25cb",
+  }),
 });
 const manifests = Object.freeze({
   "production-github-integration-v1.json":
