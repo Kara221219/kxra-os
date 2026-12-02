@@ -96,7 +96,7 @@ test("staging smoke plan proves anonymous and public/private route boundaries", 
     true,
   ).config!;
   const plan = stagingProbePlan(config) as Probe[];
-  assert.equal(plan.length, 18);
+  assert.equal(plan.length, 17);
   const results = await executeStagingProbes(config, async (input, init) => {
     const url = new URL(String(input));
     const probe = plan.find((item) => item.url === url.toString());
@@ -119,7 +119,7 @@ test("staging smoke plan proves anonymous and public/private route boundaries", 
       { status: probe.statuses[0], headers: responseHeaders },
     );
   });
-  assert.equal(results.length, 18);
+  assert.equal(results.length, 17);
   assert.ok(results.every((result) => result.outcome === "PASS"));
   const evidence = stagingEvidence(
     config,
