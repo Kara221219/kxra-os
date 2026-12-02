@@ -1676,3 +1676,7 @@ The connected-billing confirmation is shown only after a reload to `?billing=con
 ## 26 November — production-capable founding checkout
 
 Live keys and live Stripe events are gated to production billing. Staging and preview stay on test keys. The production migrator applies the 126-file application cohort and then the additive founding price-mode migration, skipping the two supabase fixture files that reuse numbers 0118 and 0119. Production seed SQL is present and was not executed. The Brand Studio entitlement remap is a proposal only. The email worker remains on Next 15, now 15.5.29, with PostCSS 8.5.28.
+
+## 2 December — workspace entitlement contract, not yet applied to a database
+
+The paragraph above is the earlier proposal. The current founding-plan contract in the scripts is workspace access, rooms, agents and files, with null limits and a null tool version. That contract is not in the database. Applying the staging founding plan over the existing Brand Studio rows fails with `FOUNDING_PLAN_TAKEOVER_REJECTED`. Before that apply, run the reviewed one-off `scripts/staging-founding-workspace-entitlements.sql` on staging only. It was not run from this change, and it must not be run against production. Terms version 2 is draft text pending owner approval in `scripts/production-founding-legal-v2.sql`. Do not apply it. Keep using `scripts/production-founding-legal.sql` for the approved pack. Leave the `brand-studio` tool row, the `brand_*` tables and the workspace pilots £49 rows in migrations 0090 and 0091 for a later additive migration.
