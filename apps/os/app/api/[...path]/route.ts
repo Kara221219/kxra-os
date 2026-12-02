@@ -94,6 +94,16 @@ import {
   type BillingCustomerIntent,
   type BillingSessionIntent,
 } from "../../../../../packages/integrations/stripe-hosted";
+import { billingModeName } from "../../../../../packages/integrations/stripe-mode";
+import {
+  foundingCheckoutPrices,
+  foundingPriceAllowed,
+  listFoundingPlanOffers,
+} from "../../../lib/founding-plans";
+import {
+  foundingPurchaseReady,
+  loadFoundingCustomerGate,
+} from "../../../lib/founding-customer";
 import {
   recordStripeBillingCustomer,
   recordStripeHostedSession,
@@ -1113,7 +1123,8 @@ async function handle(req: Request, ctx: Context) {
         "This studio has been retired",
         "FEATURE_RETIRED",
       );
-    if (p[0] === "plans" && method === "GET") return json([]);
+    if (p[0] === "plans" && method === "GET")
+      return json(await listFoundingPlanOffers(a));
     if (p[0] === "billing-customers" && method === "POST" && !p[1]) {
       if (process.env.KXRA_BILLING_ENABLED !== "true")
         throw new HttpError(
@@ -1143,13 +1154,7 @@ async function handle(req: Request, ctx: Context) {
       return json({ customer_ready: true }, 201);
     }
     if (p[0] === "billing-sessions" && method === "POST" && !p[2]) {
-      if (p[1] === "checkout")
-        throw new HttpError(
-          410,
-          "Subscriptions are being revised following studio retirement",
-          "PLAN_RETIRED",
-        );
-      if (process.env.KXRA_BILLING_ENABLED !== "true")
+      if (!foundingCheckoutPrices())
         throw new HttpError(
           503,
           "Billing is unavailable in this environment",
@@ -1164,11 +1169,21 @@ async function handle(req: Request, ctx: Context) {
         .parse(await body(req));
       let intent: BillingSessionIntent | undefined;
       if (p[1] === "checkout" && input.plan_version_id) {
+        if (!foundingPurchaseReady(await loadFoundingCustomerGate(a)))
+          throw new HttpError(
+            409,
+            "Accept the customer terms and record the business name, address and country before choosing a plan.",
+            "CUSTOMER_DETAILS_REQUIRED",
+          );
         intent = (
           await query<BillingSessionIntent>(
             a,
-            "select * from kxra.request_checkout_session($1,$2)",
-            [input.plan_version_id, input.request_id],
+            `with billing_mode as (
+               select set_config('request.kxra.billing_mode',$3,true) as mode
+             )
+             select session.* from billing_mode
+             join lateral kxra.request_checkout_session($1,$2) session on true`,
+            [input.plan_version_id, input.request_id, billingModeName()],
           )
         )[0];
       } else if (p[1] === "portal" && !input.plan_version_id) {
@@ -1195,6 +1210,11 @@ async function handle(req: Request, ctx: Context) {
       }
       if (intent.intent_state !== "REQUESTED")
         throw new HttpError(409, "Billing session unavailable");
+      if (
+        p[1] === "checkout" &&
+        !foundingPriceAllowed(intent.provider_price_id)
+      )
+        throw new HttpError(409, "Billing price unavailable");
       const session =
         p[1] === "checkout"
           ? await createStripeCheckoutSession(intent)

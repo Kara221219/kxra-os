@@ -1,7 +1,16 @@
+import "../public-cream.css";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { onboardingPresentation } from "../../../../packages/workspace/onboarding-presentation";
 import { redirect } from "next/navigation";
 import OnboardingStepForm from "../../components/OnboardingStepForm";
+import FoundingCustomerDetails from "../../components/FoundingCustomerDetails";
 import { account, HttpError } from "../../lib/auth";
+import {
+  foundingPurchaseReady,
+  loadFoundingCustomerGate,
+  loadOutstandingTerms,
+} from "../../lib/founding-customer";
 import { query } from "../../../../packages/db";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +25,11 @@ export default async function Onboarding({
     a = await account();
   } catch (error) {
     if (error instanceof HttpError && error.status === 401) redirect("/login");
+    if (
+      error instanceof HttpError &&
+      error.code === "TENANT_SELECTION_REQUIRED"
+    )
+      redirect("/select-organisation");
     return <Unavailable />;
   }
   if (a.account_state === "ACTIVE") redirect("/os");
@@ -88,25 +102,34 @@ export default async function Onboarding({
       ? requested
       : progress[0].current_step;
 
+  const presentation = onboardingPresentation(a);
+  const customerAdministrator =
+    a.organisation_kind === "CUSTOMER" && a.security_role === "ORG_ADMIN";
+  const foundingGate =
+    customerAdministrator && step === 2
+      ? await loadFoundingCustomerGate(a)
+      : null;
+  const requestHeaders = foundingGate ? await headers() : null;
+  const outstandingTerms =
+    foundingGate?.installed &&
+    foundingGate.termsRequired &&
+    !foundingGate.termsAccepted &&
+    requestHeaders
+      ? await loadOutstandingTerms(
+          a,
+          requestHeaders.get("user-agent"),
+          requestHeaders.get("x-forwarded-for"),
+        )
+      : [];
   return (
     <main className="onboarding-page">
       <aside className="onboarding-side">
         <Link href="/" className="wordmark">
           KXRA<span>OS</span>
         </Link>
-        <p>Partner onboarding</p>
+        <p>{presentation.label}</p>
         <ol aria-label="Onboarding progress">
-          {[
-            "Welcome",
-            "Profile",
-            "Security",
-            "Project Access",
-            "Working With KXRA",
-            "WhatsApp",
-            "Preferences",
-            "Access Review",
-            "Complete",
-          ].map((title, index) => {
+          {presentation.titles.map((title, index) => {
             const number = index + 1;
             const available = number <= progress[0].current_step;
             return (
@@ -145,6 +168,8 @@ export default async function Onboarding({
           />
         </div>
         <OnboardingStepForm
+          key={step}
+          presentation={presentation}
           step={step}
           currentStep={progress[0].current_step}
           completedSteps={progress[0].completed_steps}
@@ -158,6 +183,15 @@ export default async function Onboarding({
               : "verified invited email"
           }
         />
+        {foundingGate && !foundingPurchaseReady(foundingGate) && (
+          <FoundingCustomerDetails
+            businessName={foundingGate.businessName}
+            businessAddress={foundingGate.businessAddress}
+            businessCountry={foundingGate.businessCountry}
+            termsInstalled={foundingGate.termsRequired}
+            terms={outstandingTerms}
+          />
+        )}
       </section>
     </main>
   );

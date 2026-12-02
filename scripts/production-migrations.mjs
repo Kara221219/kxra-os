@@ -1,27 +1,29 @@
+import {
+  assertNoHostedFixtureObjects,
+  expectedHostedDatabase,
+} from "./hosted-release-guard.mjs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { productionDatabaseConfig } from "./production-database.mjs";
+import { productionMigrationManifest } from "./production-migration-set.mjs";
 import {
-  expectedProductionDatabase,
-  migrationManifest,
   productionProjectRef,
   reconcileMigrationState,
   validateProductionMigrator,
 } from "./production-migrations-core.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// The application cohort is canonical. supabase/migrations stops at the hosted
+// baseline plus two fixture files that must not be applied here.
+const manifest = productionMigrationManifest(root);
 const command = process.argv[2] || "plan";
 const validation = validateProductionMigrator(process.env, command);
 if (!validation.ok)
   throw Error(
     `Production migration guard rejected:\n- ${validation.findings.join("\n- ")}`,
   );
-
-const manifest = migrationManifest(root);
-if (manifest.length !== expectedProductionDatabase.migrations)
-  throw Error("PRODUCTION_EXPECTED_MIGRATION_COUNT_CHANGED");
 
 function repositoryState() {
   const branch = execFileSync("git", ["branch", "--show-current"], {
@@ -65,6 +67,7 @@ async function tracking(database) {
 }
 
 async function verify(database) {
+  await assertNoHostedFixtureObjects(database);
   const tracked = await tracking(database);
   const state = reconcileMigrationState(
     manifest,
@@ -84,9 +87,12 @@ async function verify(database) {
     await database.query(`select count(*)::int n from pg_proc p
       join pg_namespace n on n.oid=p.pronamespace where n.nspname='kxra'`)
   ).rows[0].n;
-  if (tables !== expectedProductionDatabase.protectedTables)
+  // The hosted review baseline remains 214 protected tables and 207 functions.
+  // The application cohort adds later product migrations, so production only
+  // rejects a database smaller than that baseline.
+  if (tables < expectedHostedDatabase.protectedTables)
     throw Error(`PRODUCTION_RLS_TABLE_COUNT_MISMATCH:${tables}`);
-  if (functions !== expectedProductionDatabase.exposedFunctions)
+  if (functions < expectedHostedDatabase.exposedFunctions)
     throw Error(`PRODUCTION_FUNCTION_COUNT_MISMATCH:${functions}`);
   console.log(
     `Production database verification PASS (${manifest.length} migrations, ${tables} protected tables, ${functions} exposed functions).`,
@@ -102,6 +108,7 @@ const database = new pg.Client(
 );
 await database.connect();
 try {
+  await assertNoHostedFixtureObjects(database);
   await database.query("set statement_timeout='30s'");
   const target = (
     await database.query(
@@ -146,6 +153,7 @@ try {
       "select pg_advisory_lock(hashtext('kxra-production-migrations'))",
     );
     try {
+      await assertNoHostedFixtureObjects(database);
       const locked = await tracking(database);
       if (locked.rows.length !== 0 || locked.managed)
         throw Error("PRODUCTION_INITIALIZATION_REQUIRES_EMPTY_TARGET");

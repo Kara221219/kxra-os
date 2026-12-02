@@ -1,5 +1,10 @@
+import { customerWorkspace } from "../../../../../packages/workspace/workspace-presentation";
+import ownerOverviewStyles from "../../../components/OwnerOverview.module.css";
+import { customAppsIdentityAllowed } from "../../../../../packages/custom-apps/access";
+import { hostedRoomOperations } from "../../../../../packages/workspace/hosted-operations";
 import { WorkspaceStart } from "../../../components/WorkspaceStart";
 import { TeamWorkspace } from "../../../components/TeamWorkspace";
+import { customerAiPolicy } from "../../../../../packages/workspace/customer-ai-policy";
 import { teamKnowledge } from "../../../lib/team-knowledge";
 import { TeamTasks, TeamRuns } from "../../../components/TeamOperations";
 import {
@@ -24,6 +29,25 @@ import {
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import Shell from "../../../components/Shell";
+import {
+  foundingCheckoutPrices,
+  listFoundingPlanOffers,
+} from "../../../lib/founding-plans";
+import { foundingSuccessNotice } from "../../../lib/founding-billing-presentation";
+import {
+  foundingPurchaseReady,
+  loadFoundingCustomerGate,
+  loadFoundingSubscription,
+} from "../../../lib/founding-customer";
+import FoundingCustomerDetails from "../../../components/FoundingCustomerDetails";
+import OwnerOverview, {
+  OwnerOverviewUnavailable,
+} from "../../../components/OwnerOverview";
+import {
+  ownerOverview,
+  ownerEnquiryInbox,
+  ownerWorkLogEntry,
+} from "../../../lib/owner-overview";
 import AccountControls from "../../../components/AccountControls";
 import {
   InvitationList,
@@ -220,6 +244,9 @@ export default async function Workspace({
     from?: string;
     to?: string;
     tour?: string;
+    enquiry?: string;
+    entry?: string;
+    billing?: string;
   }>;
 }) {
   let a: Actor;
@@ -246,6 +273,10 @@ export default async function Workspace({
   const { segments = [] } = await params;
   const section = segments[0] || "";
   const queryParameters = await searchParams;
+  if (!section && customerWorkspace(a))
+    redirect(
+      queryParameters.tour === "1" ? "/os/workspace?tour=1" : "/os/workspace",
+    );
   const filter = queryParameters.project;
   let content: React.ReactNode;
   const projects = await listProjects(a);
@@ -260,11 +291,53 @@ export default async function Workspace({
     if (section === "start") {
       content = <WorkspaceStart local={localMode()} />;
     } else if (!section && a.role === "owner") {
+      try {
+        const snapshot = await ownerOverview(a);
+        content = (
+          <OwnerOverview
+            snapshot={snapshot}
+            className={ownerOverviewStyles.overview}
+          />
+        );
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 403) throw error;
+        content = (
+          <OwnerOverviewUnavailable className={ownerOverviewStyles.overview} />
+        );
+      }
+    } else if (section === "enquiries") {
+      const enquiries = await ownerEnquiryInbox(a, queryParameters.enquiry);
+      content = (
+        <>
+          <Heading
+            title="Website enquiries"
+            sub="Private website submissions for your selected organisation."
+          />
+          {queryParameters.enquiry ? (
+            <p className="owner-inbox-note">
+              Selected enquiry.{" "}
+              <Link href="/os/enquiries">Return to the recent inbox ↗</Link>
+            </p>
+          ) : (
+            <p className="owner-inbox-note">
+              Showing the latest {enquiries.length} submissions, up to 50. This
+              is a recent inbox view, not the total number received.
+            </p>
+          )}
+          <p className="owner-inbox-note">
+            Enquiries are unverified; opening this page does not contact anyone
+            or change their status.
+          </p>
+          <PublicEnquiryInbox rows={enquiries} />
+        </>
+      );
+    } else if (section === "venture-overview") {
+      owner(a);
       const dashboard = await ownerDashboard(a);
       content = (
         <>
           <Heading
-            title="Your operating overview"
+            title="Venture operating overview"
             sub="Persisted work that needs attention, a decision, or review."
           />
           <div className="dashboard-control-grid">
@@ -561,6 +634,7 @@ export default async function Workspace({
         : [];
       content = (
         <TeamWorkspace
+          aiPolicy={customerAiPolicy}
           knowledge={
             detail ? await teamKnowledge(a, detail.room.id) : undefined
           }
@@ -571,7 +645,27 @@ export default async function Workspace({
           actorId={a.id}
           isOrgOwner={a.role === "owner"}
           local={localMode()}
+          customApps={customAppsIdentityAllowed(a.source, localMode())}
+          hostedOperations={hostedRoomOperations()}
           candidates={candidates}
+          accessNavigation={
+            <p className="notice">
+              <Link href="/os/start">Check workspace access</Link>
+              {" · "}
+              <Link href="/os/support">Support &amp; privacy</Link>
+            </p>
+          }
+          roomCreationUnavailable={
+            <section className="panel">
+              <h2>Room creation needs project access</h2>
+              <p>
+                You have no writable projects in this organisation. You can
+                still open rooms shared with you. Ask your workspace
+                administrator for contributor access, or{" "}
+                <Link href="/os/support">request help from support</Link>.
+              </p>
+            </section>
+          }
         />
       );
     } else if (section === "workrooms") {
@@ -641,6 +735,13 @@ export default async function Workspace({
             "select id from kxra.billing_customers where state='ACTIVE' limit 1",
           )
         : [];
+      const foundingGate = customerAdministrator
+        ? await loadFoundingCustomerGate(a)
+        : null;
+      const foundingSubscription = customerAdministrator
+        ? await loadFoundingSubscription(a)
+        : null;
+      const foundingActive = foundingSubscription?.state === "ACTIVE";
       content = (
         <>
           <Heading
@@ -648,9 +749,13 @@ export default async function Workspace({
             sub="Start with your project and the work you need to move forward."
           />
           <div className="workroom-grid">
+            <Link className="panel workroom-card" href="/os/workspace">
+              <h2>Team workspace</h2>
+              <p>Open shared rooms, tasks and your model connections.</p>
+            </Link>
             <Link className="panel workroom-card" href="/os/workrooms">
-              <h2>Project workrooms</h2>
-              <p>Discuss work and prepare a scoped handoff.</p>
+              <h2>Earlier project discussions</h2>
+              <p>Return to existing project conversations and handoffs.</p>
             </Link>
             <Link className="panel workroom-card" href="/os/ask">
               <h2>Ask KXRA</h2>
@@ -662,15 +767,41 @@ export default async function Workspace({
             </Link>
           </div>
           <p className="notice">
-            The studios have been retired. New subscriptions are paused while
-            the offer is revised. Existing billing history is preserved; contact
-            support about an existing subscription.
+            {foundingCheckoutPrices()
+              ? "KXRA Founding is £29 a month or £290 a year for one organisation. Returning from checkout does not itself grant access."
+              : "New subscriptions are not offered in this environment. Existing billing history is preserved."}
           </p>
+          {queryParameters.billing === "success" && (
+            <p className="notice" role="status">
+              {foundingSuccessNotice(foundingActive)}
+            </p>
+          )}
+          {queryParameters.billing === "cancelled" && (
+            <p className="notice" role="status">
+              Checkout was cancelled. No subscription was started.
+            </p>
+          )}
+          {customerAdministrator &&
+            foundingGate &&
+            !foundingPurchaseReady(foundingGate) && (
+              <FoundingCustomerDetails
+                businessName={foundingGate.businessName}
+                businessAddress={foundingGate.businessAddress}
+                businessCountry={foundingGate.businessCountry}
+                termsInstalled={foundingGate.termsRequired}
+                terms={[]}
+              />
+            )}
           {customerAdministrator && (
             <BillingActions
-              enabled={process.env.KXRA_BILLING_ENABLED === "true"}
+              enabled={Boolean(foundingCheckoutPrices())}
               customerReady={billingCustomers.length > 0}
-              plans={[]}
+              plans={await listFoundingPlanOffers(a)}
+              purchaseReady={
+                foundingGate ? foundingPurchaseReady(foundingGate) : false
+              }
+              subscription={foundingSubscription}
+              connected={queryParameters.billing === "connected"}
             />
           )}
         </>
@@ -1462,23 +1593,31 @@ export default async function Workspace({
       owner(a);
       const page = Math.max(1, Number(queryParameters.page || 1) || 1);
       if (filter) await project(a, filter);
-      const result = await listWorkLog(a, {
-        project: filter,
-        actor: queryParameters.actor,
-        department: queryParameters.department,
-        type: queryParameters.type,
-        status: queryParameters.status,
-        from: queryParameters.from,
-        to: queryParameters.to,
-        page,
-        pageSize: 50,
-      });
+      const result = queryParameters.entry
+        ? await ownerWorkLogEntry(a, queryParameters.entry)
+        : await listWorkLog(a, {
+            project: filter,
+            actor: queryParameters.actor,
+            department: queryParameters.department,
+            type: queryParameters.type,
+            status: queryParameters.status,
+            from: queryParameters.from,
+            to: queryParameters.to,
+            page,
+            pageSize: 50,
+          });
       content = (
         <>
           <Heading
             title="Work Log"
             sub="Durable, attributable events linked to the artifacts that produced them."
           />
+          {queryParameters.entry && (
+            <p className="owner-inbox-note">
+              Selected recorded event.{" "}
+              <Link href="/os/work-log">Return to the full work log ↗</Link>
+            </p>
+          )}
           <WorkLogView
             result={result}
             filters={{
