@@ -2287,15 +2287,16 @@ body {
 }
 .studio-hero {
   display: grid;
-  grid-template-columns: minmax(280px, 0.86fr) minmax(320px, 1.14fr);
-  gap: 28px;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(340px, 1.08fr);
+  gap: clamp(40px, 3.8vw, 84px);
   align-items: center;
-  width: min(1180px, calc(100% - 64px));
-  margin: 12px auto 0;
-  padding-bottom: 28px;
+  width: min(1700px, 84%);
+  margin: 36px auto 0;
+  padding-bottom: 88px;
+  min-width: 0;
 }
 .studio-copy .eyebrow {
-  margin: 0 0 14px;
+  margin: 0 0 28px;
   color: var(--ref-muted);
   font-size: 13px;
   font-weight: 700;
@@ -2304,35 +2305,35 @@ body {
 .studio-copy h1 {
   margin: 0;
   font-family: "Newsreader KXRA", Georgia, "Iowan Old Style", Palatino, serif;
-  font-size: clamp(56px, 6.4vw, 92px);
+  font-size: clamp(64px, 6.4vw, 112px);
   font-weight: 600;
   letter-spacing: -0.035em;
-  line-height: 0.92;
+  line-height: 0.94;
   color: var(--ref-ink);
 }
 .studio-lead {
-  max-width: 34rem;
-  margin: 22px 0 0;
-  font-size: 18px;
-  line-height: 1.45;
+  max-width: 36rem;
+  margin: 40px 0 0;
+  font-size: 19px;
+  line-height: 1.6;
   color: #3d403c;
 }
 .studio-trust {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin: 28px 0 0;
+  gap: 28px 32px;
+  margin: 52px 0 0;
   padding: 0;
   list-style: none;
 }
 .studio-trust li {
   display: flex;
-  gap: 10px;
+  gap: 14px;
   align-items: flex-start;
 }
 .studio-trust svg {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   flex: none;
 }
 .studio-trust strong,
@@ -2340,19 +2341,25 @@ body {
   display: block;
 }
 .studio-trust strong {
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.35;
 }
 .studio-trust span {
+  margin-top: 4px;
   color: var(--ref-muted);
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .studio-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 22px;
-  margin-top: 28px;
+  gap: 28px 32px;
+  margin-top: 52px;
+}
+.studio-actions .ref-button {
+  min-height: 56px;
+  padding: 16px 28px;
 }
 .studio-actions .ref-text-link {
   font-weight: 650;
@@ -2360,11 +2367,14 @@ body {
 .studio-scene {
   position: relative;
   margin: 0;
+  min-width: 0;
 }
 .studio-scene img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
+  min-width: 0;
 }
 .studio-card {
   position: absolute;
@@ -2374,49 +2384,48 @@ body {
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid #e4d3b0;
-  border-radius: 16px;
+  border-radius: 18px;
   background: #fbf8f2;
   color: var(--ref-ink);
   box-shadow: 0 10px 24px rgba(44, 42, 43, 0.06);
+  padding: 16px 18px;
 }
 .studio-card-invoice {
   left: 0;
   top: 3.1%;
   width: 46%;
   height: 42.8%;
-  padding: 8px 10px;
 }
 .studio-card-decision {
   left: 53.8%;
   top: 2.8%;
   width: 45.5%;
   height: 43.2%;
-  padding: 10px 12px;
 }
 .studio-card-assistant {
   left: 54.9%;
   top: 47.9%;
   width: 44.1%;
   height: 30.1%;
-  padding: 10px 12px;
 }
 .studio-card p,
 .studio-card h2 {
   margin: 0;
 }
 .studio-card h2 {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .studio-kicker {
   color: var(--ref-muted);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .studio-lines {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
   font-family: Arial, Helvetica, sans-serif;
@@ -2424,70 +2433,78 @@ body {
 .studio-lines li {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0;
+  gap: 12px;
+  padding: 8px 0;
   border-bottom: 1px solid #efe6d6;
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 .studio-total {
   display: flex;
   justify-content: space-between;
-  margin-top: 6px;
-  font-size: 11px;
+  margin-top: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 .studio-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
-  padding: 0 8px;
+  min-height: 26px;
+  padding: 0 12px;
   border-radius: 999px;
   background: #e7efe4;
   color: #3f5140;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .studio-approved {
-  margin: 6px 0 2px;
+  margin: 12px 0 8px;
   font-family: "Newsreader KXRA", Georgia, serif;
-  font-size: 22px;
+  font-size: 30px;
   line-height: 1;
 }
 .studio-meta {
-  margin-top: 4px;
+  margin-top: 8px;
   color: var(--ref-muted);
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 .studio-card a {
-  margin-top: 8px;
+  margin-top: 14px;
   color: #3f5140;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 .studio-note {
-  margin-top: 6px;
+  margin-top: 10px;
   color: #3d403c;
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .studio-divider {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  width: min(1180px, calc(100% - 64px));
-  margin: 8px auto 36px;
+  gap: 28px;
+  width: min(1700px, 84%);
+  margin: 4px auto 96px;
   color: var(--ref-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.24em;
 }
 .studio-divider:before,
 .studio-divider:after {
   content: "";
-  width: min(140px, 18vw);
+  width: min(180px, 18vw);
   height: 1px;
   background: #d9c59a;
+}
+@media (max-width: 1300px) {
+  .studio-hero,
+  .studio-divider {
+    width: calc(100% - 72px);
+  }
 }
 @media (max-width: 1000px) {
   .ref-header-actions .ref-button {
@@ -2495,10 +2512,23 @@ body {
   }
   .studio-hero {
     grid-template-columns: 1fr;
-    width: calc(100% - 36px);
+    width: calc(100% - 48px);
+    gap: 48px;
+    margin-top: 24px;
+    padding-bottom: 64px;
+  }
+  .studio-divider {
+    width: calc(100% - 48px);
+    margin-bottom: 72px;
+  }
+  .studio-scene {
+    width: min(100%, 720px);
+    margin-inline: auto;
   }
   .studio-trust {
     grid-template-columns: 1fr;
+    max-width: 440px;
+    gap: 24px;
   }
   .studio-card h2,
   .studio-card table,
@@ -2509,25 +2539,91 @@ body {
   }
 }
 @media (max-width: 700px) {
-  .studio-copy h1 {
-    font-size: clamp(48px, 14vw, 72px);
+  .studio-hero,
+  .studio-divider {
+    width: calc(100% - 40px);
+  }
+  .studio-hero {
+    gap: 40px;
+    margin-top: 12px;
+    padding-bottom: 56px;
+  }
+  .studio-copy .eyebrow,
+  .studio-hero.ref-hero > div > p:first-child {
+    margin-bottom: 20px;
+  }
+  .studio-copy h1,
+  .studio-hero.ref-hero h1 {
+    font-size: clamp(48px, 13vw, 68px);
+  }
+  .studio-lead {
+    margin-top: 28px;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .studio-trust {
+    margin-top: 36px;
+    gap: 22px;
+  }
+  .studio-actions {
+    margin-top: 36px;
+    gap: 18px 22px;
   }
   .studio-scene {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    width: 100%;
   }
-  .studio-card,
-  .studio-card-invoice,
-  .studio-card-decision,
-  .studio-card-assistant {
-    position: static;
-    width: auto;
-    height: auto;
-    padding: 14px;
+  .studio-card {
+    justify-content: flex-start;
+    padding: 1.5vw 1.7vw;
+  }
+  .studio-card h2 {
+    margin-top: 0.3vw;
+    font-size: 2.35vw;
+    letter-spacing: 0.04em;
+  }
+  .studio-kicker {
+    font-size: 2vw;
+    letter-spacing: 0.06em;
+  }
+  .studio-lines {
+    margin-top: 0.8vw;
+  }
+  .studio-lines li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0.45vw 0;
+    font-size: 2.25vw;
+    line-height: 1.2;
+  }
+  .studio-total {
+    margin-top: 0.7vw;
+    font-size: 2.2vw;
+  }
+  .studio-pill {
+    min-height: 0;
+    padding: 0.3vw 1.4vw;
+    font-size: 2vw;
+  }
+  .studio-note,
+  .studio-meta,
+  .studio-card a {
+    font-size: 2.25vw;
+    line-height: 1.25;
+  }
+  .studio-note,
+  .studio-meta {
+    margin-top: 0.5vw;
   }
   .studio-approved {
-    font-size: 28px;
+    margin: 0.6vw 0 0.2vw;
+    font-size: 4.6vw;
+  }
+  .studio-card a {
+    margin-top: 0.7vw;
+  }
+  .studio-divider {
+    margin: 8px auto 64px;
   }
 }
 .studio-hero.ref-hero {
@@ -2538,7 +2634,7 @@ body {
 }
 .studio-hero.ref-hero > div > p:first-child {
   max-width: none;
-  margin: 0 0 14px;
+  margin: 0 0 28px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -2548,7 +2644,7 @@ body {
 @media (max-width: 700px) {
   .studio-hero.ref-hero {
     padding-top: 0;
-    padding-bottom: 28px;
+    padding-bottom: 56px;
   }
   .studio-hero.ref-hero > div > p:first-child {
     margin-left: 0;
@@ -2556,7 +2652,7 @@ body {
     font-size: 13px;
   }
   .studio-hero.ref-hero h1 {
-    font-size: clamp(48px, 14vw, 72px);
+    font-size: clamp(48px, 13vw, 68px);
     letter-spacing: -0.035em;
   }
 }
@@ -2573,128 +2669,8 @@ body {
   }
 }
 
-/* Homepage air. The hero used to stop at 1180px while every section
-   below it used the wider page measure, so the headline, trust row
-   and overlay cards sat in a tight column. These rules follow the
-   shared styles and restate the small-screen layout afterwards. */
-.ref-home .studio-hero,
-.ref-home .studio-divider {
-  width: min(1700px, 84%);
-}
-.ref-home .studio-hero {
-  grid-template-columns: minmax(300px, 0.92fr) minmax(340px, 1.08fr);
-  gap: clamp(40px, 3.8vw, 84px);
-  align-items: center;
-  margin: 36px auto 0;
-  padding-bottom: 88px;
-  min-width: 0;
-}
-.ref-home .studio-scene,
-.ref-home .studio-scene img {
-  min-width: 0;
-  max-width: 100%;
-}
-.ref-home .studio-copy .eyebrow,
-.ref-home .studio-hero.ref-hero > div > p:first-child {
-  margin: 0 0 28px;
-}
-.ref-home .studio-copy h1 {
-  font-size: clamp(64px, 6.4vw, 112px);
-  line-height: 0.94;
-}
-.ref-home .studio-lead {
-  max-width: 36rem;
-  margin: 40px 0 0;
-  font-size: 19px;
-  line-height: 1.6;
-}
-.ref-home .studio-trust {
-  gap: 28px 32px;
-  margin: 52px 0 0;
-}
-.ref-home .studio-trust li {
-  gap: 14px;
-}
-.ref-home .studio-trust svg {
-  width: 42px;
-  height: 42px;
-}
-.ref-home .studio-trust strong {
-  font-size: 15px;
-  line-height: 1.35;
-}
-.ref-home .studio-trust span {
-  margin-top: 4px;
-  font-size: 14px;
-  line-height: 1.45;
-}
-.ref-home .studio-actions {
-  gap: 28px 32px;
-  margin-top: 52px;
-}
-.ref-home .studio-actions .ref-button {
-  min-height: 56px;
-  padding: 16px 28px;
-}
-.ref-home .studio-card {
-  border-radius: 18px;
-  padding: 16px 18px;
-}
-.ref-home .studio-card h2 {
-  margin-top: 6px;
-  font-size: 13px;
-  letter-spacing: 0.1em;
-}
-.ref-home .studio-kicker {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-}
-.ref-home .studio-lines {
-  margin-top: 12px;
-}
-.ref-home .studio-lines li {
-  gap: 12px;
-  padding: 8px 0;
-  font-size: 13px;
-  line-height: 1.4;
-}
-.ref-home .studio-total {
-  margin-top: 12px;
-  font-size: 13px;
-}
-.ref-home .studio-pill {
-  min-height: 26px;
-  padding: 0 12px;
-  font-size: 12px;
-}
-.ref-home .studio-approved {
-  margin: 12px 0 8px;
-  font-size: 30px;
-}
-.ref-home .studio-note {
-  margin-top: 10px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.ref-home .studio-meta {
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 1.4;
-}
-.ref-home .studio-card a {
-  margin-top: 14px;
-  font-size: 13px;
-}
-.ref-home .studio-divider {
-  gap: 28px;
-  margin: 4px auto 96px;
-  font-size: 13px;
-  letter-spacing: 0.24em;
-}
-.ref-home .studio-divider:before,
-.ref-home .studio-divider:after {
-  width: min(180px, 18vw);
-}
+/* Homepage sections share these classes with the rest of the
+   site, so the extra air is scoped to the homepage only. */
 .ref-home .ref-preview-section {
   padding-top: 12px;
   padding-bottom: 128px;
@@ -2786,33 +2762,7 @@ body {
 .ref-home .ref-conversion {
   padding: 148px 0;
 }
-@media (max-width: 1300px) {
-  .ref-home .studio-hero,
-  .ref-home .studio-divider {
-    width: calc(100% - 72px);
-  }
-}
 @media (max-width: 1000px) {
-  .ref-home .studio-hero {
-    grid-template-columns: 1fr;
-    width: calc(100% - 48px);
-    gap: 48px;
-    margin-top: 24px;
-    padding-bottom: 64px;
-  }
-  .ref-home .studio-divider {
-    width: calc(100% - 48px);
-    margin-bottom: 72px;
-  }
-  .ref-home .studio-scene {
-    width: min(100%, 720px);
-    margin-inline: auto;
-  }
-  .ref-home .studio-trust {
-    grid-template-columns: 1fr;
-    max-width: 440px;
-    gap: 24px;
-  }
   .ref-home .ref-section,
   .ref-home .ref-principles {
     padding-top: 112px;
@@ -2837,128 +2787,6 @@ body {
   }
 }
 @media (max-width: 700px) {
-  .ref-home .studio-hero,
-  .ref-home .studio-divider {
-    width: calc(100% - 40px);
-  }
-  .ref-home .studio-hero {
-    gap: 40px;
-    margin-top: 12px;
-    padding-bottom: 56px;
-  }
-  .ref-home .studio-copy .eyebrow,
-  .ref-home .studio-hero.ref-hero > div > p:first-child {
-    margin-bottom: 20px;
-  }
-  .ref-home .studio-copy h1,
-  .ref-home .studio-hero.ref-hero h1 {
-    font-size: clamp(48px, 13vw, 68px);
-  }
-  .ref-home .studio-lead {
-    margin-top: 28px;
-    font-size: 17px;
-    line-height: 1.6;
-  }
-  .ref-home .studio-trust {
-    margin-top: 36px;
-    gap: 22px;
-  }
-  .ref-home .studio-actions {
-    margin-top: 36px;
-    gap: 18px 22px;
-  }
-  .ref-home .studio-scene {
-    width: 100%;
-    min-width: 0;
-  }
-  .ref-home .studio-scene img {
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    min-width: 0;
-    aspect-ratio: auto;
-    object-fit: fill;
-    border-radius: 0;
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-  .ref-home .studio-card,
-  .ref-home .studio-card-invoice,
-  .ref-home .studio-card-decision,
-  .ref-home .studio-card-assistant {
-    position: absolute;
-  }
-  .ref-home .studio-card-invoice {
-    left: 0;
-    top: 3.1%;
-    width: 46%;
-    height: 42.8%;
-  }
-  .ref-home .studio-card-decision {
-    left: 53.8%;
-    top: 2.8%;
-    width: 45.5%;
-    height: 43.2%;
-  }
-  .ref-home .studio-card-assistant {
-    left: 54.9%;
-    top: 47.9%;
-    width: 44.1%;
-    height: 30.1%;
-  }
-  .ref-home .studio-card {
-    justify-content: flex-start;
-    padding: 1.5vw 1.7vw;
-  }
-  .ref-home .studio-card h2 {
-    margin-top: 0.3vw;
-    font-size: 2.35vw;
-    letter-spacing: 0.04em;
-  }
-  .ref-home .studio-kicker {
-    font-size: 2vw;
-    letter-spacing: 0.06em;
-  }
-  .ref-home .studio-lines {
-    margin-top: 0.8vw;
-  }
-  .ref-home .studio-lines li {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    padding: 0.45vw 0;
-    font-size: 2.25vw;
-    line-height: 1.2;
-  }
-  .ref-home .studio-total {
-    margin-top: 0.7vw;
-    font-size: 2.2vw;
-  }
-  .ref-home .studio-pill {
-    min-height: 0;
-    padding: 0.3vw 1.4vw;
-    font-size: 2vw;
-  }
-  .ref-home .studio-note,
-  .ref-home .studio-meta,
-  .ref-home .studio-card a {
-    font-size: 2.25vw;
-    line-height: 1.25;
-  }
-  .ref-home .studio-note,
-  .ref-home .studio-meta {
-    margin-top: 0.5vw;
-  }
-  .ref-home .studio-approved {
-    margin: 0.6vw 0 0.2vw;
-    font-size: 4.6vw;
-  }
-  .ref-home .studio-card a {
-    margin-top: 0.7vw;
-  }
-  .ref-home .studio-divider {
-    margin: 8px auto 64px;
-  }
   .ref-home .ref-section,
   .ref-home .ref-principles {
     padding-top: 96px;
