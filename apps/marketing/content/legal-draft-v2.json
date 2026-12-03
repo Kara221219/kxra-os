@@ -1,8 +1,9 @@
 {
-  "packId": "KXRA-CUSTOMER-DOCUMENTS-V1-DRAFT",
-  "status": "DRAFT",
+  "packId": "KXRA-CUSTOMER-TERMS-V2-OWNER-APPROVAL-2026-12-02",
+  "status": "APPROVED",
   "version": 2,
   "updatedAt": "2026-12-02",
+  "approvedOn": "2026-12-02",
   "entity": {
     "legalName": "KXRA GROUP LTD",
     "companyNumber": "17435511",

@@ -109,8 +109,10 @@ test("customer-document pack is complete and records exact owner approval", asyn
   );
   await page.goto("/legal/terms");
   await expect(page.locator("main")).toContainText(
-    "Terms version 2 is a draft pending owner approval",
+    "Owner-approved terms version 2, approved 2026-12-02.",
   );
+  await expect(page.locator("main")).toContainText("KXRA group workspace");
+  await expect(page.locator("main")).not.toContainText("Brand Studio");
   await expect(page.locator("main")).toContainText("£29");
   await expect(page.locator("main")).toContainText(
     "seven-calendar-day grace period",

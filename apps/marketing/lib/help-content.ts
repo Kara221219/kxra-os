@@ -280,7 +280,7 @@ export const helpArticles = [
       ],
       [
         "Read the current terms",
-        "The privacy notice, terms and refunds page describe the founding workspace at £29 a month or £290 a year. A draft terms update is waiting for owner approval.",
+        "The privacy notice, terms and refunds page describe the founding workspace at £29 a month or £290 a year.",
       ],
     ],
     related: ["account-security", "request-workspace-access"],
