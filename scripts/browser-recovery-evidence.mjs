@@ -49,9 +49,9 @@ export function assertBrowserRecoveryFixture(
 // Explicit noncredential columns only. Values are hashed inside PostgreSQL;
 // no row payload, cookie, key or credential-bearing table is returned or logged.
 const manifests = Object.freeze({
-  ideas: `select r.id,r.title,r.body,r.version,i.raw_idea,i.state,
-    i.version as idea_version,i.submitted_at,i.updated_at from kxra.ideas i join kxra.records r on r.id=i.record_id
-    where r.title like 'Browser-owned idea %'`,
+  public_enquiries: `select id,form_kind,status,name,company,message,source_path,received_at
+    from kxra.public_enquiry_submissions
+    where message like 'Public browser enquiry %'`,
   case_records: `select id,org_id,room_id,kind,title,body,responsible,next_step,
     due_on,parent_id,stage,version,created_by,updated_by,details,created_at,updated_at
     from kxra.team_case_records`,
