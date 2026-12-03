@@ -470,6 +470,8 @@ try {
     fs.rmSync(path.join(root, "apps", applicationDirectory, ciDistDir), {
       recursive: true,
       force: true,
+      maxRetries: 10,
+      retryDelay: 100,
     });
   for (const { file, contents } of nextGeneratedConfigurationFiles)
     fs.writeFileSync(file, contents);
