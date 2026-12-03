@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import fs from "node:fs";
 import test from "node:test";
 import pack from "../apps/marketing/content/legal-draft-v1.json";
 import termsPack from "../apps/marketing/content/legal-draft-v2.json";
@@ -46,4 +47,19 @@ test("approved terms version 2 matches the live document hash", () => {
   const text = JSON.stringify(terms);
   assert.match(text, /KXRA group workspace/);
   assert.equal(text.includes("Brand Studio"), false);
+  const installer = fs.readFileSync(
+    "scripts/production-founding-legal-v2.sql",
+    "utf8",
+  );
+  const wording =
+    "I confirm that I am acting for a business customer and accept the KXRA Business Subscription Terms version 2.";
+  assert.match(installer, /c0471000-0000-4000-8000-000000000011/);
+  assert.match(installer, /'ACTIVE'/);
+  assert.equal(installer.includes(wording), true);
+  assert.equal(
+    installer.includes(
+      crypto.createHash("sha256").update(wording).digest("hex"),
+    ),
+    true,
+  );
 });

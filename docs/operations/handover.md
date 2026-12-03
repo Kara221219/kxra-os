@@ -1683,4 +1683,4 @@ The paragraph above is the earlier proposal. The current founding-plan contract 
 
 ## 3 December — owner-approved terms version 2
 
-The draft sentence above is historical. Terms version 2 is approved. Public `/terms` and `/legal/terms` serve that pack. Apply `scripts/production-founding-legal-v2.sql` only as the recorded approved install; it was not run from this change. The customer gate now selects document `c0470000-0000-4000-8000-000000000011` version 2. `/cookies` redirects to `/legal/cookies`. The repository privacy acceptance wording says version 2. No database was changed.
+The draft sentence above is historical. Terms version 2 is approved. Public `/terms` and `/legal/terms` serve that pack. Apply `scripts/production-founding-legal-v2.sql` only as the recorded approved install; it was not run from this change. The customer gate now selects document `c0470000-0000-4000-8000-000000000011` version 2, and the installer includes the active founding acceptance requirement the gate reads. `/cookies` redirects to `/legal/cookies`. The repository privacy acceptance wording says version 2. No database was changed.

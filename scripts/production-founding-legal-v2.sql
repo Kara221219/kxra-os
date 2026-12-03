@@ -1,5 +1,6 @@
 -- Approved terms version 2. Do not run this from CI, staging, or an agent.
--- Matches the live approved document. Idempotent. Contains no Stripe price IDs and no secrets.
+-- Installs the live approved document and the active founding acceptance requirement.
+-- Idempotent. Contains no Stripe price IDs and no secrets.
 -- Owner approval: KXRA-CUSTOMER-TERMS-V2-OWNER-APPROVAL-2026-12-02 at 2026-12-02 23:26:00+00.
 begin;
 insert into kxra.legal_documents(
@@ -20,4 +21,19 @@ insert into kxra.legal_documents(
  timestamptz '2026-12-02 23:26:00+00',
  null
 ) on conflict (id, version) do nothing;
+insert into kxra.legal_document_requirements(
+ id,org_id,relationship_type,plan_scope,document_id,document_version,
+ document_sha256,mandatory,state,acceptance_wording,
+ acceptance_wording_version,acceptance_wording_sha256,effective_at
+) values(
+ 'c0471000-0000-4000-8000-000000000011',
+ '10000000-0000-4000-8000-000000000001',
+ 'CUSTOMER','founding',
+ 'c0470000-0000-4000-8000-000000000011',2,
+ 'd540c14787dafb941fd49fdff44ed36cf15f47ad637e96488f49d954e9c1148c',
+ true,'ACTIVE',
+ 'I confirm that I am acting for a business customer and accept the KXRA Business Subscription Terms version 2.',
+ 1,'7b9676cc20f912167931f512dd039f81809c59ea1c1ced6d091363b1518702f9',
+ timestamptz '2026-12-02 23:26:00+00'
+) on conflict (id) do nothing;
 commit;
