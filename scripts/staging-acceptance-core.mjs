@@ -29,9 +29,8 @@ const forbiddenMarkers = [
 const publicRoutes = [
   "/",
   "/platform",
-  "/industries",
   "/approach",
-  "/brand-studio",
+  "/pricing",
   "/custom-projects",
   "/contact",
   "/legal/privacy",

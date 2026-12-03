@@ -37,4 +37,6 @@ for (const action of ["stop", "start"])
     stdio: "inherit",
   });
 assert.deepEqual(await snapshot(), before);
-console.log("Browser idea/proposal/upload restart digest verification PASS.");
+console.log(
+  "Browser enquiry/proposal/upload restart digest verification PASS.",
+);

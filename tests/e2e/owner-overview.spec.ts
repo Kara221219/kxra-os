@@ -93,11 +93,10 @@ test("owner navigation closes on selection, Escape and browser history while pre
   await expect(
     page.getByText("Transport disabled", { exact: true }),
   ).toBeVisible();
-  await page.goto("/os/venture-overview");
+  await page.goto("/os/workspace");
   await expect(
-    page.getByRole("heading", { name: "Venture operating overview" }),
+    page.getByRole("heading", { name: "Team workspace" }),
   ).toBeVisible();
-  await expect(page.locator(".control-section")).toHaveCount(4);
   expect(hydrationErrors).toEqual([]);
 });
 
@@ -163,7 +162,6 @@ test("partner and viewer retain their original shell and cannot open owner addit
     for (const route of [
       "enquiries",
       "enquiries?enquiry=20000000-0000-4000-8000-000000000001",
-      "venture-overview",
       "work-log?entry=20000000-0000-4000-8000-000000000001",
     ]) {
       await page.goto("/os/" + route);

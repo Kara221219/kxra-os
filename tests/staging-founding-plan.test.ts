@@ -71,9 +71,10 @@ test("founding plan has exact commercial and usage limits", () => {
       feature.usageWindow,
     ]),
     [
-      ["brand-studio.access", null, "NONE"],
-      ["brand.generate", 120, "MONTH"],
-      ["brand.export", 120, "MONTH"],
+      ["workspace.access", null, "NONE"],
+      ["workspace.rooms", null, "NONE"],
+      ["workspace.agents", null, "NONE"],
+      ["workspace.files", null, "NONE"],
     ],
   );
 });

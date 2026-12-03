@@ -13,7 +13,6 @@ const memberNav = [
   ["My Projects", "projects"],
   ["Business Tools", "tools"],
   ["Ask KXRA", "ask"],
-  ["Ideas", "ideas"],
   ["Custom Projects", "custom-projects"],
   ["Support & Privacy", "support"],
   ["Tasks", "tasks"],

@@ -1231,9 +1231,10 @@ export async function seedFixtures(db) {
     );
 
   const localBrandEntitlements = [
-    ["brand-studio.access", null, "NONE"],
-    ["brand.generate", 120, "MONTH"],
-    ["brand.export", 120, "MONTH"],
+    ["workspace.access", null, "NONE"],
+    ["workspace.rooms", null, "NONE"],
+    ["workspace.agents", null, "NONE"],
+    ["workspace.files", null, "NONE"],
   ];
   for (const [feature, quantity, windowName] of localBrandEntitlements) {
     const grantId = stableId(`local-fixture-entitlement:${feature}`);
@@ -1249,7 +1250,7 @@ export async function seedFixtures(db) {
         feature,
         quantity,
         windowName,
-        "LOCAL FIXTURE ONLY — synthetic Brand Studio acceptance entitlement",
+        "LOCAL FIXTURE ONLY — synthetic workspace entitlement",
         ids.owner,
         new Date("2020-01-01T00:00:00.000Z"),
       ],

@@ -10,12 +10,7 @@ export const foundingPlan = Object.freeze({
   taxBehavior: "EXCLUSIVE",
   policyVersion: 1,
   commercialCopy: {
-    audience: "One customer organisation",
-    custom_projects: "Scoped and priced separately",
-    generated_media: "Excluded and separately priced",
-    high_cost_research: "Excluded and separately approved",
-    policy_reference: "ADR-0046",
-    support: "Standard online support",
+    summary: "KXRA group workspace",
   },
   versions: [
     {
@@ -34,13 +29,10 @@ export const foundingPlan = Object.freeze({
     },
   ],
   features: [
-    {
-      key: "brand-studio.access",
-      quantityLimit: null,
-      usageWindow: "NONE",
-    },
-    { key: "brand.generate", quantityLimit: 120, usageWindow: "MONTH" },
-    { key: "brand.export", quantityLimit: 120, usageWindow: "MONTH" },
+    { key: "workspace.access", quantityLimit: null, usageWindow: "NONE" },
+    { key: "workspace.rooms", quantityLimit: null, usageWindow: "NONE" },
+    { key: "workspace.agents", quantityLimit: null, usageWindow: "NONE" },
+    { key: "workspace.files", quantityLimit: null, usageWindow: "NONE" },
   ],
 });
 
@@ -114,15 +106,7 @@ export async function inspectFoundingPlan(database) {
         )
       ).rows
     : [];
-  const tool = (
-    await database.query(
-      `select version.id from kxra.tool_catalogue tool
-       join kxra.tool_versions version on version.tool_id=tool.id
-       where tool.tool_key='brand-studio' and tool.state='ACTIVE'
-        and version.version=1 and version.state='ACTIVE'`,
-    )
-  ).rows[0];
-  return { plan, versions, features, references, tool };
+  return { plan, versions, features, references };
 }
 
 function stable(value) {
@@ -142,7 +126,6 @@ function same(left, right) {
 
 export function foundingPlanFindings(state, prices) {
   const findings = [];
-  if (!state.tool?.id) findings.push("active Brand Studio v1 is missing");
   if (
     !state.plan ||
     state.plan.id !== foundingPlan.id ||
@@ -188,7 +171,7 @@ export function foundingPlanFindings(state, prices) {
       );
       if (
         !row ||
-        row.tool_version_id !== state.tool?.id ||
+        row.tool_version_id !== null ||
         row.quantity_limit !== feature.quantityLimit ||
         row.usage_window !== feature.usageWindow ||
         !same(row.configuration, {})
@@ -220,7 +203,6 @@ export async function applyFoundingPlan(database, prices) {
   const blockers = unsafeFoundingPlanState(initial, prices);
   if (blockers.length)
     throw Error(`FOUNDING_PLAN_TAKEOVER_REJECTED:${blockers.join(";")}`);
-  if (!initial.tool?.id) throw Error("FOUNDING_PLAN_BRAND_TOOL_MISSING");
   await database.query(
     `insert into kxra.plans(id,plan_key,name,state)
      values($1,$2,$3,'ACTIVE') on conflict(plan_key) do nothing`,
@@ -255,7 +237,7 @@ export async function applyFoundingPlan(database, prices) {
          on conflict(plan_version_id,feature_key) do nothing`,
         [
           version.id,
-          initial.tool.id,
+          null,
           feature.key,
           feature.quantityLimit,
           feature.usageWindow,

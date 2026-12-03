@@ -69,7 +69,7 @@ async function navigate(page: Page, name: string) {
   await desktopLink.click();
 }
 
-test("owner sign-in, typed Idea creation and persistence", async ({
+test("owner sign-in reaches the team workspace and signs out", async ({
   page,
 }, testInfo) => {
   const loginResponse = await page.goto("/login");
@@ -91,15 +91,13 @@ test("owner sign-in, typed Idea creation and persistence", async ({
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await navigate(page, "Idea Inbox");
-  const title = "Browser fixture " + Date.now();
-  await page.getByLabel("Title", { exact: true }).fill(title);
-  await page.getByLabel("Raw idea").fill("Synthetic browser persistence test.");
-  await page.getByRole("button", { name: "Submit idea" }).click();
-  await expect(page.getByRole("status")).toHaveText("Idea submitted to KXRA.");
+  await navigate(page, "Workspace");
+  await expect(
+    page.getByRole("heading", { name: "Your team workspace", exact: true }),
+  ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: title, exact: true }),
+    page.getByRole("heading", { name: "Your team workspace", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(

@@ -3,7 +3,29 @@ import dns from "node:dns/promises";
 import https from "node:https";
 import net from "node:net";
 import { Readable } from "node:stream";
-import { assertPublicWebsiteUrl } from "../brand-studio";
+export function assertPublicWebsiteUrl(value: string) {
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw Error("PUBLIC_WEB_URL_INVALID");
+  }
+  const hostname = parsed.hostname.toLowerCase().replace(/\.$/, "");
+  if (
+    parsed.protocol !== "https:" ||
+    (parsed.port && parsed.port !== "443") ||
+    parsed.username ||
+    parsed.password ||
+    !hostname ||
+    hostname === "localhost" ||
+    hostname.endsWith(".local") ||
+    hostname.endsWith(".internal") ||
+    hostname.endsWith(".localhost") ||
+    net.isIP(hostname) !== 0
+  )
+    throw Error("PUBLIC_WEB_URL_NOT_PUBLIC_HTTPS");
+  return parsed.toString();
+}
 
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 const allowedContentTypes = new Set([

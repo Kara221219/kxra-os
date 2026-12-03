@@ -47,7 +47,7 @@ async function commercialFixture() {
     `insert into kxra.plan_features(
       plan_version_id,feature_key,quantity_limit,usage_window
      ) values($1,'brand.access',null,'SUBSCRIPTION_PERIOD'),
-             ($1,'brand.generate',30,'SUBSCRIPTION_PERIOD')`,
+             ($1,'workspace.rooms',30,'SUBSCRIPTION_PERIOD')`,
     [planVersionId],
   );
   await admin.query(

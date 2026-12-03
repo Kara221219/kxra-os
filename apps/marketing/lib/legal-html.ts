@@ -68,8 +68,8 @@ function documentHtml(document: LegalDocument): string {
         <p>${escapeHtml(document.summary)}</p>
       </header>
       <article class="section prose legal-document">
-        <p class="notice">Current offer: KXRA Founding is £29 a month or £290 a year for one organisation. Decision Review is £250 and a Business Improvement Sprint is £750. No VAT is added. Card payment starts only after Stripe is connected in that environment. Refunds are described at <a href="/legal/refunds">refunds</a>.</p>
-        <p class="notice">Historical subscription terms: Brand Studio and Video Studio have been retired. References to those services and their prices are retained in this approved document for the record, not as a current offer. The text below is the earlier approved pack and is kept as history.</p>
+        <p class="notice">Current offer: KXRA Founding is £29 a month or £290 a year for one organisation. It is access to the KXRA group workspace. No VAT is added. Card payment starts only after Stripe is connected in that environment. Refunds are described at <a href="/legal/refunds">refunds</a>.</p>
+        <p class="notice">Terms version 2 is a draft pending owner approval. It describes workspace access and keeps Ask KXRA, custom projects, generated media and integrations outside the subscription. The text below remains the earlier approved pack.</p>
         <p class="notice">Owner-approved pack version ${escapeHtml(String(legalPack.version))}, approved ${escapeHtml(legalApproval.approvedOn)}.</p>
         <dl class="legal-meta">
           <div><dt>Entity</dt><dd>${escapeHtml(legalPack.entity.legalName)} · Company ${escapeHtml(legalPack.entity.companyNumber)}</dd></div>

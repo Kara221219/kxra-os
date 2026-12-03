@@ -13,19 +13,8 @@ import {
   teamConnections,
   teamOperations,
 } from "../../../lib/team-workspace";
-import {
-  roomThreads,
-  roomThread,
-  roomMessages,
-  boardSessions,
-  boardSession,
-} from "../../../lib/workrooms";
-import {
-  RoomsView,
-  RoomView,
-  BoardView,
-  OperatingModelView,
-} from "../../../components/WorkroomViews";
+import { roomThreads, roomThread, roomMessages } from "../../../lib/workrooms";
+import { RoomsView, RoomView } from "../../../components/WorkroomViews";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import Shell from "../../../components/Shell";
@@ -64,11 +53,7 @@ import {
 } from "../../../components/Forms";
 import {
   AdminView,
-  DashboardSectionView,
-  ImprovementLoopView,
-  IdeaInboxView,
   PublicEnquiryInbox,
-  PortfolioView,
   WorkLogView,
 } from "../../../components/ControlPlaneViews";
 import ProjectWorkspaceView from "../../../components/ProjectWorkspaceView";
@@ -99,16 +84,7 @@ import {
   type Project,
   type RecordRow,
 } from "../../../lib/data";
-import {
-  adminSnapshot,
-  ideaStates,
-  listIdeas,
-  listPublicEnquiries,
-  listPortfolio,
-  listWorkLog,
-  ownerDashboard,
-  improvementLoop,
-} from "../../../lib/control-plane";
+import { adminSnapshot, listWorkLog } from "../../../lib/control-plane";
 import { loadProjectWorkspace } from "../../../lib/project-workspaces";
 import { localMode, query } from "../../../../../packages/db";
 export const dynamic = "force-dynamic";
@@ -331,96 +307,6 @@ export default async function Workspace({
           <PublicEnquiryInbox rows={enquiries} />
         </>
       );
-    } else if (section === "venture-overview") {
-      owner(a);
-      const dashboard = await ownerDashboard(a);
-      content = (
-        <>
-          <Heading
-            title="Venture operating overview"
-            sub="Persisted work that needs attention, a decision, or review."
-          />
-          <div className="dashboard-control-grid">
-            <DashboardSectionView title="Today" section={dashboard.today} />
-            <DashboardSectionView
-              title="Needs your decision"
-              section={dashboard.needs_your_decision}
-              tone="decision"
-            />
-            <DashboardSectionView
-              title="At risk"
-              section={dashboard.at_risk}
-              tone="risk"
-            />
-            <DashboardSectionView
-              title="Recent activity"
-              section={dashboard.recent_activity}
-            />
-          </div>
-        </>
-      );
-    } else if (section === "improvements") {
-      owner(a);
-      const snapshot = await improvementLoop(a);
-      content = (
-        <>
-          <Heading
-            title="Improvement Loop"
-            sub="Evidence-backed operating signals routed into governed repair, experiments, measurement and decisions."
-          />
-          <ImprovementLoopView snapshot={snapshot} />
-        </>
-      );
-    } else if (section === "portfolio") {
-      owner(a);
-      const stage = queryParameters.stage || undefined;
-      const disposition = queryParameters.disposition || undefined;
-      const sort = queryParameters.sort || "code";
-      const direction = queryParameters.direction === "desc" ? "desc" : "asc";
-      const page = Math.max(1, Number(queryParameters.page || 1) || 1);
-      const result = await listPortfolio(a, {
-        lifecycleStage: stage,
-        disposition,
-        sort,
-        direction,
-        page,
-        pageSize: 10,
-      });
-      const memberRows = await query<{
-        project_id: string;
-        id: string;
-        display_name: string;
-        role: string;
-      }>(
-        a,
-        `select p.id as project_id,m.id,m.display_name,
-          case when m.role='owner' then 'KXRA owner' else pm.role end as role
-         from kxra.projects p join kxra.members m on m.org_id=p.org_id and m.active
-         left join kxra.project_memberships pm on pm.project_id=p.id and pm.user_id=m.id
-          and pm.active and (pm.expires_at is null or pm.expires_at>now())
-         where m.role='owner' or pm.user_id is not null
-         order by p.code,m.role,m.display_name,m.id`,
-      );
-      const membersByProject = memberRows.reduce<
-        Record<string, { id: string; display_name: string; role: string }[]>
-      >((grouped, row) => {
-        (grouped[row.project_id] ||= []).push(row);
-        return grouped;
-      }, {});
-      content = (
-        <>
-          <Heading
-            title="Portfolio"
-            sub="Governed venture state, evidence coverage, capital actuals and next gates."
-          />
-          <PortfolioView
-            result={result}
-            filters={{ stage, disposition, sort, direction }}
-            projects={projects}
-            membersByProject={membersByProject}
-          />
-        </>
-      );
     } else if (!section || (section === "projects" && !segments[1])) {
       const rows = await listRecords(a);
       content = (
@@ -531,61 +417,6 @@ export default async function Workspace({
             workspace={workspace}
             owner={a.role === "owner"}
             actorId={a.id}
-          />
-        </>
-      );
-    } else if (section === "ideas") {
-      const state = ideaStates.find((value) => value === queryParameters.state);
-      const page = Math.max(1, Number(queryParameters.page || 1) || 1);
-      if (filter) await project(a, filter);
-      const result = await listIdeas(a, {
-        project: filter,
-        state,
-        page,
-        pageSize: 25,
-      });
-      const publicEnquiries =
-        a.role === "owner" ? await listPublicEnquiries(a) : [];
-      const partnerRows =
-        a.role === "owner"
-          ? await query<{
-              project_id: string;
-              id: string;
-              display_name: string;
-              role: string;
-            }>(
-              a,
-              `select pm.project_id,m.id,m.display_name,pm.role
-               from kxra.project_memberships pm
-               join kxra.members m on m.id=pm.user_id and m.org_id=pm.org_id
-               where pm.active and m.active and (pm.expires_at is null or pm.expires_at>now())
-               order by pm.project_id,m.display_name,m.id`,
-            )
-          : [];
-      const partnersByProject = partnerRows.reduce<
-        Record<string, { id: string; display_name: string; role: string }[]>
-      >((grouped, row) => {
-        (grouped[row.project_id] ||= []).push(row);
-        return grouped;
-      }, {});
-      content = (
-        <>
-          <Heading
-            title="Idea Inbox"
-            sub={
-              a.role === "owner"
-                ? "All submitted ideas, with explicit state, evidence and sharing controls."
-                : "Your submissions and ideas explicitly shared with you."
-            }
-          />
-          {a.role === "owner" && <PublicEnquiryInbox rows={publicEnquiries} />}
-          <IdeaInboxView
-            result={result}
-            filters={{ project: filter, state }}
-            projects={projects}
-            writableProjects={writableProjects}
-            owner={a.role === "owner"}
-            partnersByProject={partnersByProject}
           />
         </>
       );
@@ -700,32 +531,6 @@ export default async function Workspace({
             <RoomsView projects={projects} />
           </>
         );
-    } else if (section === "advisory-board") {
-      owner(a);
-      const sessions = await boardSessions(a);
-      const session = segments[1]
-        ? await boardSession(a, segments[1])
-        : undefined;
-      content = (
-        <>
-          <Heading
-            title="Your advisory board"
-            sub="Challenge a decision before committing time or money."
-          />
-          <BoardView sessions={sessions} session={session} />
-        </>
-      );
-    } else if (section === "operating-model") {
-      owner(a);
-      content = (
-        <>
-          <Heading
-            title="Your operating model"
-            sub="Eight connected disciplines for useful, accountable work."
-          />
-          <OperatingModelView />
-        </>
-      );
     } else if (section === "tools") {
       const customerAdministrator =
         a.organisation_kind === "CUSTOMER" && a.security_role === "ORG_ADMIN";
@@ -804,17 +609,6 @@ export default async function Workspace({
               connected={queryParameters.billing === "connected"}
             />
           )}
-        </>
-      );
-    } else if (section === "brand-studio" || section === "video-studio") {
-      content = (
-        <>
-          <Heading title="This tool has been retired" />
-          <p>
-            Existing records are retained. Please contact support if you need
-            your previous work.
-          </p>
-          <Link href="/os/tools">Available tools</Link>
         </>
       );
     } else if (section === "custom-projects") {

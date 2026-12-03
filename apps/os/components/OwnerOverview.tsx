@@ -212,9 +212,9 @@ export default function OwnerOverview({
             <strong>Administration ↗</strong>
             <span>Account security and configuration status.</span>
           </Link>
-          <Link href="/os/venture-overview">
-            <strong>Venture overview ↗</strong>
-            <span>Project gates, risks and the existing operating view.</span>
+          <Link href="/os/workspace">
+            <strong>Workspace ↗</strong>
+            <span>Rooms, tasks and files for the current organisation.</span>
           </Link>
         </div>
       </section>

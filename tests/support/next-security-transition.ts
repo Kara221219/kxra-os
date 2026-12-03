@@ -9,7 +9,7 @@ export const nextSecurityTransitions = Object.freeze({
     historical:
       "ce48430caddc9238be58bc3b72a9d8a3a168e7cd21ff3907b59f06f5505e6314",
     reviewed:
-      "f3f833afa73663c8e5b02693b71d4482613ff893d52511da135cbe413693bc1c",
+      "698c1b46d4de795e26c743765f47275b3ee8bc544cdc2c769a1e31c46f08a382",
   }),
 });
 

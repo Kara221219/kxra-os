@@ -4,7 +4,7 @@ Status: decided for this branch on 11 November 2026. It confirms ADR 0045 and AD
 
 ## Decision
 
-The founding workspace price stays **£29 a month or £290 a year** for one organisation. VAT is not added, because KXRA is not VAT registered. Team remains £79 a month for up to five people. Business remains £199 a month for up to fifteen. Decision Review remains £250. A Business Improvement Sprint remains £750. Checkout, the pricing page and the current-offer notice on the terms must use these amounts and no others.
+The only subscription offer is **£29 a month or £290 a year** for one organisation. VAT is not added, because KXRA is not VAT registered. There is no Team £79 plan and no Business £199 plan. Checkout and the pricing page must use the founding amounts and no others.
 
 ## Why this is still the best founding price
 

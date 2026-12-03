@@ -542,7 +542,7 @@ test("AT-33 billing replay/order, deterministic usage reservations and free owne
     );
     await setup.query(
       `insert into kxra.plan_features(plan_version_id,feature_key,quantity_limit,usage_window)
-       values($1,'brand.generate',2,'SUBSCRIPTION_PERIOD')`,
+       values($1,'workspace.rooms',2,'SUBSCRIPTION_PERIOD')`,
       [planVersionId],
     );
     await setup.query(
@@ -651,7 +651,7 @@ test("AT-33 billing replay/order, deterministic usage reservations and free owne
       await as(db, accountId, organisationId);
       const row = (
         await db.query(
-          "select (kxra.reserve_usage('brand.generate',1,$1)).id",
+          "select (kxra.reserve_usage('workspace.rooms',1,$1)).id",
           [key],
         )
       ).rows[0];
@@ -708,7 +708,7 @@ test("AT-33 billing replay/order, deterministic usage reservations and free owne
     await as(grantDb, ownerId, kxraOrg);
     grantId = (
       await grantDb.query<{ id: string }>(
-        "select kxra.grant_free_entitlement($1,'brand.generate',3,'MONTH',$2,$3) as id",
+        "select kxra.grant_free_entitlement($1,'workspace.rooms',3,'MONTH',$2,$3) as id",
         [
           freeOrganisation,
           new Date(Date.now() + 86_400_000),
@@ -736,7 +736,7 @@ test("AT-33 billing replay/order, deterministic usage reservations and free owne
     assert.equal(
       (
         await freeDb.query(
-          "select * from kxra.entitlement_decision('brand.generate',1)",
+          "select * from kxra.entitlement_decision('workspace.rooms',1)",
         )
       ).rows[0].reason,
       "ALLOWED_OWNER_GRANT",
@@ -780,7 +780,7 @@ test("AT-33 billing replay/order, deterministic usage reservations and free owne
     assert.equal(
       (
         await deniedDb.query(
-          "select * from kxra.entitlement_decision('brand.generate',1)",
+          "select * from kxra.entitlement_decision('workspace.rooms',1)",
         )
       ).rows[0].reason,
       "NO_ACTIVE_ENTITLEMENT",

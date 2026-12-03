@@ -76,9 +76,10 @@ export const releaseCandidate = Object.freeze({
     currency: foundingPlan.currency,
     billing_interval: foundingPlan.versions[0].interval,
     included_usage: {
-      brand_studio_access: true,
-      brand_generations_per_month: 120,
-      brand_exports_per_month: 120,
+      workspace_access: true,
+      workspace_rooms: true,
+      workspace_agents: true,
+      workspace_files: true,
       rollover: false,
     },
     custom_projects_separate: true,

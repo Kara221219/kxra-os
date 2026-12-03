@@ -299,7 +299,6 @@ test("owner overview native authority, bounded links and nonmutation", async (t)
             "/os/enquiries",
             `/os/enquiries?enquiry=${pendingEnquiry}`,
             `/os/work-log?entry=${activity}`,
-            "/os/venture-overview",
           ]) {
             const page = await html(route, cookie);
             assert.ok(

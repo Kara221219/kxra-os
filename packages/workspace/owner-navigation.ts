@@ -38,13 +38,8 @@ export const ownerNavigation: readonly OwnerNavigationGroup[] = [
     ],
   },
   {
-    title: "Venture work",
+    title: "Workspace records",
     links: [
-      ["Venture overview", "venture-overview"],
-      ["Operating Model", "operating-model"],
-      ["Improvement Loop", "improvements"],
-      ["Portfolio", "portfolio"],
-      ["Idea Inbox", "ideas"],
       ["Projects", "projects"],
       ["Research", "sources"],
       ["Experiments", "experiments"],

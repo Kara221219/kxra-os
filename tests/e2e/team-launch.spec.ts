@@ -171,15 +171,24 @@ test("room lead conversion survives reload with exact review and one local recei
       exact: true,
     }),
   ).toBeVisible();
+  const executed = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      response.request().method() === "POST" &&
+      url.pathname === `/api/team-space/${f.room}/conversion-execute` &&
+      response.status() === 201
+    );
+  });
   await region
     .getByRole("button", { name: `Execute conversion ${a.id}`, exact: true })
     .click();
+  await executed;
   await expect(
     region.getByRole("heading", {
       name: "ACCOUNT · Browser account",
       exact: true,
     }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 20000 });
   await expect(
     region.getByRole("heading", {
       name: "OPPORTUNITY · Browser opportunity",

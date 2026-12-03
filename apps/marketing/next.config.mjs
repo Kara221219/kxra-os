@@ -30,6 +30,21 @@ export default {
     return [
       { source: "/brand-studio", destination: "/pricing", permanent: true },
       { source: "/video-studio", destination: "/pricing", permanent: true },
+      { source: "/partner", destination: "/", permanent: true },
+      { source: "/partner/:path*", destination: "/", permanent: true },
+      { source: "/submit-opportunity", destination: "/", permanent: true },
+      { source: "/careers", destination: "/", permanent: true },
+      { source: "/explorations", destination: "/", permanent: true },
+      { source: "/insights", destination: "/", permanent: true },
+      { source: "/insights/:path*", destination: "/", permanent: true },
+      { source: "/industries", destination: "/", permanent: true },
+      { source: "/alternatives", destination: "/pricing", permanent: true },
+      { source: "/business-sprints", destination: "/pricing", permanent: true },
+      {
+        source: "/business-sprints/:path*",
+        destination: "/pricing",
+        permanent: true,
+      },
     ];
   },
   devIndicators: false,

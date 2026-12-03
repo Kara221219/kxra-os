@@ -5,12 +5,8 @@ const routes = [
   "/platform",
   "/pricing",
   "/custom-projects",
-  "/business-sprints",
-  "/industries",
   "/about",
   "/contact",
-  "/partner",
-  "/submit-opportunity",
   "/legal/privacy",
   "/legal/terms",
   "/legal/cookies",
@@ -18,7 +14,6 @@ const routes = [
   "/legal/data-processing",
   "/legal/custom-projects",
   "/approach",
-  "/explorations",
   "/privacy",
   "/terms",
 ];
@@ -114,7 +109,7 @@ test("customer-document pack is complete and records exact owner approval", asyn
   );
   await page.goto("/legal/terms");
   await expect(page.locator("main")).toContainText(
-    "Historical subscription terms",
+    "Terms version 2 is a draft pending owner approval",
   );
   await expect(page.locator("main")).toContainText("£29");
   await expect(page.locator("main")).toContainText(

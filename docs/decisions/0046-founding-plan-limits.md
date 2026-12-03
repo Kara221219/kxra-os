@@ -1,22 +1,23 @@
 # ADR 0046 — Founding plan limits
 
-Date: 1 October 2026  
-Status: Accepted for Stripe TEST activation; public checkout remains disabled
+Date: 1 October 2026, revised 2 December 2026  
+Status: Accepted for the founding workspace offer
 
 ## Decision
 
-KXRA's first paid plan is **£29 per customer organisation per month** or **£290 per year**, in GBP and exclusive of VAT where applicable. Both billing intervals provide the same monthly allowances:
+KXRA's paid plan is **£29 per customer organisation per month** or **£290 per year**, in GBP, with no VAT added. Both intervals include the same workspace access:
 
-- KXRA Brand Studio access;
-- 120 generated creative variants per calendar month; and
-- 120 reviewed exports per calendar month.
+- `workspace.access`
+- `workspace.rooms`
+- `workspace.agents`
+- `workspace.files`
 
-Unused units do not roll over. Generated media, high-cost research, external integrations and custom-project delivery are excluded and require a separate approved price or allowance. Ask KXRA remains a controlled preview capability and is not represented as an included paid feature until provider cost, retrieval quality and support evidence are accepted.
+Each allowance is unlimited for the organisation and does not reset. The commercial summary is "KXRA group workspace". Ask KXRA, custom projects, generated media and integrations stay outside the subscription unless a separate order includes them.
 
-The limits match the existing tested Brand Studio fixture contract and provide approximately four generation and export units per day. They are a launch hypothesis, not a permanent entitlement. Review conversion, activation, retained usage, provider cost, support load and gross margin after the first ten paying organisations. Any change creates a new immutable plan version; an LLM cannot change allowances or calculate charges.
+Brand Studio and Video Studio are not part of the product. Their historical database rows are not dropped by this decision.
 
 ## Activation boundary
 
-The guarded staging operator accepts only two distinct Stripe TEST `price_…` identifiers, the exact Supabase staging project, a clean pushed phase branch and the explicit apply phrase. It creates one exact plan, two active versions, six feature rows and two TEST price mappings inside one transaction. Existing mismatched rows cause takeover rejection.
+Staging apply of a new founding plan inserts these feature rows with no tool version. A database that already has the Brand Studio feature rows is left unchanged by that apply and is reported as `FOUNDING_PLAN_TAKEOVER_REJECTED`. `scripts/staging-founding-workspace-entitlements.sql` is the reviewed one-off update and is not run automatically.
 
-Checkout stays disabled until Stripe test products, webhook reconciliation, cancellation/refund/grace policy, tax display, exact owner-approved customer documents and the customer-release manifest all pass.
+Production uses the same feature keys with `LIVE` price references. Checkout stays closed until the owner enables production billing.
