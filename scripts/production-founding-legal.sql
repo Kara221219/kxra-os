@@ -72,7 +72,7 @@ insert into kxra.legal_document_requirements(
  acceptance_wording_version,acceptance_wording_sha256,effective_at
 ) values(
  'c0471000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','CUSTOMER','founding','c0470000-0000-4000-8000-000000000002',2,
- 'b987fb70a004fa9287e73a6d15776ba7bd40b85ed5ecc6d25f468490be6a3c6a',true,'ACTIVE','I acknowledge that I have read the KXRA Privacy Notice version 1 and understand how KXRA handles personal data.',
- 1,'4c0bfc5bf3ecfa280a6e3707fae4854d7fac133ba95bbccf5d3e7afde7de5f7c',now()
+ 'b987fb70a004fa9287e73a6d15776ba7bd40b85ed5ecc6d25f468490be6a3c6a',true,'ACTIVE','I acknowledge that I have read the KXRA Privacy Notice version 2 and understand how KXRA handles personal data.',
+ 1,'5d7b9489bf9d882e9d6b0b311f1c8a58936a0f5af5e79a19727aaab05423470a',now()
 ) on conflict (id) do nothing;
 commit;

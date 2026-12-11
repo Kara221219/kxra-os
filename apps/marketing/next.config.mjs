@@ -28,6 +28,7 @@ for (const [route, hashes] of Object.entries(routeHashes)) {
 export default {
   async redirects() {
     return [
+      { source: "/cookies", destination: "/legal/cookies", permanent: true },
       { source: "/brand-studio", destination: "/pricing", permanent: true },
       { source: "/video-studio", destination: "/pricing", permanent: true },
       { source: "/partner", destination: "/", permanent: true },

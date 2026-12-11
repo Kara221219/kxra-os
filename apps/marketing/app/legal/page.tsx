@@ -12,8 +12,7 @@ export default function LegalIndex() {
       <section className="section">
         <p className="notice">
           Version {legalPack.version} was approved on {legalApproval.approvedOn}
-          . Live checkout and customer acceptance remain disabled until staging
-          activation and the complete release checks pass.
+          . The subscription terms are the approved version 2.
         </p>
         <div className="card-grid legal-index">
           {legalPack.documents.map((document) => (

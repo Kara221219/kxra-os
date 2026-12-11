@@ -65,7 +65,7 @@ const wording = {
   terms:
     "I confirm that I am acting for a business customer and accept the KXRA Business Subscription Terms version 1.",
   privacy:
-    "I acknowledge that I have read the KXRA Privacy Notice version 1 and understand how KXRA handles personal data.",
+    "I acknowledge that I have read the KXRA Privacy Notice version 2 and understand how KXRA handles personal data.",
 };
 
 export const legalRequirements = Object.freeze(
