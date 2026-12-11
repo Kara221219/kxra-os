@@ -1,5 +1,5 @@
 -- Production customer terms gate. Do not run this from CI, staging, or an agent.
--- Apply scripts/production-founding-legal.sql first. Idempotent.
+-- Apply scripts/production-founding-legal.sql and scripts/production-founding-legal-v2.sql first. Idempotent.
 -- Contains no Stripe price IDs and no secrets.
 begin;
 
@@ -17,8 +17,8 @@ begin
  then raise exception 'Customer terms unavailable'; end if;
  select * into source from kxra.legal_documents
  where org_id='10000000-0000-4000-8000-000000000001'
-  and id='c0470000-0000-4000-8000-000000000001'
-  and version=1 and document_type='TERMS' and status='APPROVED';
+  and id='c0470000-0000-4000-8000-000000000011'
+  and version=2 and document_type='TERMS' and status='APPROVED';
  if not found then raise exception 'Approved customer terms are not installed'; end if;
  select * into requirement from kxra.legal_document_requirements
  where org_id=source.org_id and document_id=source.id
